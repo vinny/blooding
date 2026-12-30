@@ -23,3 +23,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Color, typography, insets, and box bridge helpers in `packages/ui/src/bridge.blood`.
 - Semantic `surface`, `heading`, `body_text`, `caption`, `divider`, `surface_style`, `text_style`, and `button_style` helpers in `packages/ui/src/surface.blood`.
 - Headless UI rendering tests using `ui.Scene`, `ui.FakeShell`, and `ui.OutlineText`.
+- Essential themed components in `blooding_ui`: `button`, `card`, `badge`, `alert`, `checkbox`, `switch`, and `text_field` (with `TextFieldProps`).
+- Headless interaction tests verifying `button`, `checkbox`, and `switch` activation via `ui.Scene.input_with`.
