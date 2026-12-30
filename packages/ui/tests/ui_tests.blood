@@ -2,12 +2,28 @@ namespace blooding.ui.tests
 
 @derive(Copy, std.Eq)
 enum Msg {
-    Noop
+    Save
+    ToggleCheck
+    ToggleSwitch
+    NameChanged
 }
 
 @derive(Copy)
 struct DemoState {
     dark: bool = true
+    clicks: u64 = 0
+    checked: bool = false
+    enabled: bool = false
+}
+
+fn on_demo(mut s: DemoState, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match move msg {
+        .Save => s.clicks += 1
+        .ToggleCheck => s.checked = !s.checked
+        .ToggleSwitch => s.enabled = !s.enabled
+        .NameChanged => {}
+    }
+    move cmds
 }
 
 fn draw_demo(s: DemoState, mut v: ui.View<Msg>) {
@@ -16,12 +32,29 @@ fn draw_demo(s: DemoState, mut v: ui.View<Msg>) {
     } else {
         blooding.core.Theme.blooding_light()
     }
+    let check_state = if s.checked {
+        blooding.ui.CheckState.Checked
+    } else {
+        blooding.ui.CheckState.Unchecked
+    }
     blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =>
         blooding.ui.heading(mut v, "title", theme, "Blooding")
         blooding.ui.body_text(mut v, "body", theme, "Shape interfaces. Build natively.")
         blooding.ui.divider(mut v, "sep", theme)
-        blooding.ui.surface(mut v, "card", theme, .Elevated, .Lg, .S4, .S2) { mut v =>
-            blooding.ui.caption(mut v, "note", theme, "Token-driven surface")
+        blooding.ui.card(mut v, "card", theme, .Elevated, "Settings", "Live preferences") { mut v =>
+            blooding.ui.badge(mut v, "status", theme, .Success, "Ready")
+            blooding.ui.alert(mut v, "info", theme, .Accent, "Note", "All controls use semantic tokens.")
+            blooding.ui.checkbox(mut v, "agree", "Accept terms", check_state, theme, .ToggleCheck)
+            blooding.ui.switch(mut v, "notify", "Enable alerts", s.enabled, theme, .ToggleSwitch)
+            blooding.ui.text_field(
+                mut v,
+                "name",
+                blooding.ui.TextFieldProps { label: "Project", value: "blooding", helper: "Lowercase identifier" },
+                theme,
+                |move _s| Msg.NameChanged,
+            )
+            blooding.ui.button(mut v, "save", "Save", theme, .Primary, .Md, false, .Save)
+            blooding.ui.button(mut v, "disabled_btn", "Locked", theme, .Secondary, .Sm, true, .Save)
         }
     }
 }
@@ -58,15 +91,36 @@ test "button and surface styles build for light and dark themes" {
     assert true
 }
 
-test "headless scene renders dark and light blooding surfaces" {
+test "headless scene renders dark and light blooding components" {
     let dark = DemoState { dark: true }
-    let w1 = ui.Scene.open<Msg>(64, 360.0, 240.0)
+    let w1 = ui.Scene.open<Msg>(128, 480.0, 640.0)
     let sh1 = ui.FakeShell {}
     let _ = w1.step_with(dark, mut sh1, ui.OutlineText {}, draw_demo)
 
     let light = DemoState { dark: false }
-    let w2 = ui.Scene.open<Msg>(64, 360.0, 240.0)
+    let w2 = ui.Scene.open<Msg>(128, 480.0, 640.0)
     let sh2 = ui.FakeShell {}
     let _ = w2.step_with(light, mut sh2, ui.OutlineText {}, draw_demo)
     assert true
+}
+
+test "interactive button, checkbox, and switch dispatch messages" {
+    let s = DemoState { dark: true }
+    let w = ui.Scene.open<Msg>(128, 480.0, 640.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw_demo)
+
+    let card_id = ui.key("root").child("card")
+    let save_id = card_id.child("save")
+    let check_id = card_id.child("agree").child("action")
+    let switch_id = card_id.child("notify").child("action")
+
+    w.input_with(mut s, .Activate { id: save_id }, draw_demo, on_demo)
+    assert s.clicks == 1
+
+    w.input_with(mut s, .Activate { id: check_id }, draw_demo, on_demo)
+    assert s.checked == true
+
+    w.input_with(mut s, .Activate { id: switch_id }, draw_demo, on_demo)
+    assert s.enabled == true
 }
