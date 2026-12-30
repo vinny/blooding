@@ -20,7 +20,10 @@ pub fn button<Msg>(
     }
     let h = ui.Sizing.Fixed { pt: size.height_pt(theme.density) }
     if disabled {
-        v.text(key, label, st)
+        v.row(key, ui.Box { w: .Hug, h, align: .Center, justify: .Center, style: st }) { mut v =>
+            let txt_st = v.style(ui.Style.plain().with_font(to_ui_font(.Label)).with_color(to_ui_color(theme.colors.text_secondary)))
+            v.text("label", label, txt_st)
+        }
     } else {
         v.button_box(key, label, .Hug, h, st, move msg)
     }
@@ -36,7 +39,9 @@ pub fn card<Msg>(
     subtitle: str,
     body: |mut ui.View<Msg>| -> (),
 ) {
-    surface(mut v, key, theme, tone, .Lg, .S4, .S3) { mut v =>
+    let st = v.style(surface_style(theme, tone, .Lg, .S4))
+    let gap = theme.space(.S3)
+    v.col(key, ui.Box { h: .Hug, gap, style: st }) { mut v =>
         if !title.is_empty() || !subtitle.is_empty() {
             v.col("header", ui.Box { h: .Hug, gap: 2.0 }) { mut v =>
                 if !title.is_empty() {
