@@ -1,0 +1,53 @@
+namespace blooding.core
+
+/// Severity level for theme and design-system diagnostics.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Severity {
+    Info
+    Warning
+    Error
+}
+
+/// A structured diagnostic emitted when validating tokens or themes.
+@derive(std.Show)
+pub struct Diagnostic {
+    severity: Severity
+    code: str
+    message: str
+    ratio: f32
+}
+
+/// Minimum WCAG 2.1 contrast ratio for normal body text (AA).
+pub const WCAG_AA_TEXT: f32 = 4.5
+
+/// Minimum WCAG 2.1 contrast ratio for large text and UI components (AA).
+pub const WCAG_AA_UI: f32 = 3.0
+
+/// Minimum WCAG 2.1 contrast ratio for enhanced text contrast (AAA).
+pub const WCAG_AAA_TEXT: f32 = 7.0
+
+fn check_pair(mut out: Vec<Diagnostic>, code: str, fg: Rgb, bg: Rgb, min_ratio: f32, label: str) {
+    let ratio = contrast_ratio(fg, bg)
+    if ratio < min_ratio {
+        out.push(Diagnostic {
+            severity: .Warning
+            code: code.clone()
+            message: "${label} contrast ratio is below ${min_ratio}"
+            ratio
+        })
+    }
+}
+
+/// Checks core semantic foreground/background pairs against WCAG AA thresholds.
+/// An empty vector means all checked pairs pass.
+pub fn Theme.audit_contrast(t: Theme) -> Vec<Diagnostic> {
+    let out: Vec<Diagnostic> = []
+    let c = t.colors
+    check_pair(mut out, "contrast.text_on_bg", c.text_primary, c.background, WCAG_AA_TEXT, "text_primary on background")
+    check_pair(mut out, "contrast.text_on_surface", c.text_primary, c.surface, WCAG_AA_TEXT, "text_primary on surface")
+    check_pair(mut out, "contrast.secondary_on_bg", c.text_secondary, c.background, WCAG_AA_TEXT, "text_secondary on background")
+    check_pair(mut out, "contrast.secondary_on_surface", c.text_secondary, c.surface, WCAG_AA_TEXT, "text_secondary on surface")
+    check_pair(mut out, "contrast.on_action", c.on_action, c.action, WCAG_AA_TEXT, "on_action on action")
+    check_pair(mut out, "contrast.focus_on_bg", c.focus, c.background, WCAG_AA_UI, "focus on background")
+    out
+}
