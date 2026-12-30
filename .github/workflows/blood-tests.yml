@@ -1,0 +1,41 @@
+name: Blood Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  blood-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blood v0.0.26
+        run: |
+          curl -fsSL https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz -o /tmp/blood.tar.gz
+          mkdir -p "$HOME/.blood"
+          tar -xzf /tmp/blood.tar.gz -C "$HOME/.blood"
+          BLOOD_BIN="$(dirname "$(find "$HOME/.blood" -name blood -type f -executable | head -n1)")"
+          echo "$BLOOD_BIN" >> "$GITHUB_PATH"
+
+      - name: Check, test, and lint workspace
+        run: |
+          blood --version
+          blood pkg fetch
+          blood check .
+          blood test tests/
+          blood lint .
+          blood check packages/ui
+          blood test packages/ui/tests/
+          blood lint packages/ui
+          blood check packages/playground
+          blood test packages/playground/tests/
+          blood lint packages/playground
+          blood check adapters/iconify
+          blood test adapters/iconify/tests/
+          blood lint adapters/iconify
