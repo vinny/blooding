@@ -29,3 +29,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Optional `blooding_iconify` adapter (`adapters/iconify`) providing tokenized `IconSize`, `rgb_to_hex_string`, and `ThemedIconSpec` for `blood-iconify` without duplicating parsing or caching.
 - *Organic Flow* SVG brand assets in `logo/` (symbol, monochrome, reversed, horizontal wordmark).
 - GitHub Actions CI workflow (`.github/workflows/blood-tests.yml`) and updated `README.md` with logo header and CI badge.
+- Optional themes `FluentLight`, `FluentDark`, `MinimalLight`, and `MinimalDark`, plus `ThemePreset`, `Theme.from_preset`, and `Theme.contrast_report`.
+- Made `blooding.core.Theme` `Copy` by storing `ThemePreset` instead of a text field, eliminating borrow-checker friction across `ui.View` helpers.
+- Tailwind-inspired typed composition utilities in `packages/ui/src/utilities.blood`.
+- Expanded component catalog in `packages/ui`: `button_group`, `segmented_control`, `tabs`, `list_item`, `breadcrumbs`, `avatar`, `progress`, `skeleton`, `accordion`, `toast`, and `dialog`.
+- Rebuilt `blooding_playground` with sidebar navigation, live theme/density/accent controls, button variant matrix, contrast report view, and code snippet accordion.
+- Real native GPU screenshot `docs/assets/playground-dark.png` rendered via Blood `0.0.26` Windows D3D12 + DirectWrite backend.
+- Expanded `README.md` with dependency instructions, minimal example, Tailwind/Bootstrap/Fluent 2 inspiration notes, theme list, and screenshot (using `-` instead of em-dash).
