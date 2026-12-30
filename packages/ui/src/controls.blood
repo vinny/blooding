@@ -1,0 +1,175 @@
+namespace blooding.ui
+
+/// Tri-state value for `checkbox`.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum CheckState {
+    Unchecked
+    Checked
+    Indeterminate
+}
+
+/// Accessible themed checkbox. The caller owns `state`; clicking or activating
+/// the label/box area emits `msg` via the single `action` button target.
+pub fn checkbox<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    state: CheckState,
+    theme: blooding.core.Theme,
+    move msg: Msg,
+) {
+    let c = theme.colors
+    let box_size: f32 = 18.0
+    let gap: f32 = 8.0
+    let active = !(state is .Unchecked)
+    let checked = state is .Checked
+    let mixed = state is .Indeterminate
+    let fill = if active { to_ui_color(c.action) } else { to_ui_color(c.surface) }
+    let border_col = to_ui_color(c.border)
+    let mark_col = to_ui_color(c.on_action)
+    let text_col = to_ui_color(c.text_primary)
+
+    v.stack(key, ui.Box { h: .Fixed { pt: 32.0 } }) { mut v =>
+        let action_id = v.scope_id().child("action")
+        let action_st = v.style(ui.Style {
+            pad: ui.Insets { left: box_size + gap, top: 6.0, right: 8.0, bottom: 6.0 }
+            bg: .Some(ui.Color.clear())
+            color: .Some(text_col)
+            font: to_ui_font(.Body)
+        })
+        v.button_box("action", label, .Fill, .Fill, action_st, move msg)
+        v.describe_switch(checked)
+        if mixed { v.describe(0, "mixed") }
+
+        v.row("overlay", ui.Box { h: .Fill, align: .Center }) { mut v =>
+            v.decorative()
+            let box_st = v.style(ui.Style {
+                radius: blooding.core.Radius.Sm.pt()
+                corners: .Rounded
+                border_w: if active { 0.0 } else { 1.5 }
+                bg: .Some(fill)
+                border: if active { .None } else { .Some(border_col) }
+                focus_for: action_id
+            })
+            v.stack("box", ui.Box { style: box_st, w: .Fixed { pt: box_size }, h: .Fixed { pt: box_size } }) { mut v =>
+                let mark_st = v.style(ui.Style {
+                    opacity: if checked { 1.0 } else { 0.0 }
+                    color: .Some(mark_col)
+                    font: ui.Font.sized(12.0, ui.FACE_BOLD)
+                })
+                if checked {
+                    v.text("mark", "✓", mark_st)
+                } else if mixed {
+                    let dash_st = v.style(ui.Style {
+                        corners: .Capsule
+                        bg: .Some(mark_col)
+                    })
+                    v.row("dash_row", ui.Box { pad: ui.Insets.xy(3.0, 0.0), h: .Fill, align: .Center }) { mut v =>
+                        v.rect("dash", ui.Box { style: dash_st, w: .Fill, h: .Fixed { pt: 2.0 } })
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Accessible themed toggle switch. The caller owns `checked`; the single
+/// `action` target handles both pointer clicks and keyboard activation.
+pub fn switch<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    checked: bool,
+    theme: blooding.core.Theme,
+    move msg: Msg,
+) {
+    let c = theme.colors
+    let track_w: f32 = 40.0
+    let track_h: f32 = 22.0
+    let thumb_d: f32 = 16.0
+    let track_bg = if checked { to_ui_color(c.action) } else { to_ui_color(c.surface_subtle) }
+    let thumb_bg = if checked { to_ui_color(c.on_action) } else { to_ui_color(c.text_secondary) }
+    let text_col = to_ui_color(c.text_primary)
+
+    v.stack(key, ui.Box { h: .Fixed { pt: 32.0 } }) { mut v =>
+        let action_id = v.scope_id().child("action")
+        let action_st = v.style(ui.Style {
+            pad: ui.Insets { left: track_w + 10.0, top: 6.0, right: 8.0, bottom: 6.0 }
+            bg: .Some(ui.Color.clear())
+            color: .Some(text_col)
+            font: to_ui_font(.Body)
+        })
+        v.button_box("action", label, .Fill, .Fill, action_st, move msg)
+        v.describe_switch(checked)
+
+        v.row("overlay", ui.Box { h: .Fill, align: .Center }) { mut v =>
+            v.decorative()
+            let track_st = v.style(ui.Style {
+                corners: .Capsule
+                bg: .Some(track_bg)
+                border_w: if checked { 0.0 } else { 1.0 }
+                border: if checked { .None } else { .Some(to_ui_color(c.border)) }
+                pad: ui.Insets.xy(3.0, 3.0)
+                focus_for: action_id
+            })
+            let justify = if checked { ui.Justify.End } else { ui.Justify.Start }
+            v.row("track", ui.Box {
+                w: .Fixed { pt: track_w }
+                h: .Fixed { pt: track_h }
+                align: .Center
+                justify
+                style: track_st
+            }) { mut v =>
+                let thumb_st = v.style(ui.Style { corners: .Capsule, bg: .Some(thumb_bg) })
+                v.rect("thumb", ui.Box { w: .Fixed { pt: thumb_d }, h: .Fixed { pt: thumb_d }, style: thumb_st })
+            }
+        }
+    }
+}
+
+/// Configuration for `text_field`, grouping string fields to prevent argument transposition.
+pub struct TextFieldProps {
+    label: str
+    value: str
+    helper: str = ""
+    is_error: bool = false
+}
+
+/// Themed single-line text field wrapper with label and optional helper/error message.
+pub fn text_field<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    props: TextFieldProps,
+    theme: blooding.core.Theme,
+    send: |move str| -> Msg,
+) {
+    let c = theme.colors
+    let border_col = if props.is_error { to_ui_color(c.danger) } else { to_ui_color(c.border) }
+    let field_st = v.style(
+        ui.Style.plain()
+            .with_bg(to_ui_color(c.surface))
+            .with_border(blooding.core.BorderWidth.Thin.pt(), border_col)
+            .with_radius(blooding.core.Radius.Md.pt())
+            .with_corners(.Rounded)
+            .with_pad(ui.Insets.xy(10.0, 6.0))
+            .with_color(to_ui_color(c.text_primary))
+            .with_font(to_ui_font(.Body)),
+    )
+    let spec = ui.FieldSpec {
+        w: .Fill
+        h: .Fixed { pt: blooding.core.ControlSize.Md.height_pt(theme.density) }
+        style: field_st
+    }
+    v.col(key, ui.Box { h: .Hug, gap: 4.0 }) { mut v =>
+        if !props.label.is_empty() {
+            let l_st = v.style(text_style(theme, .Label, .Primary))
+            v.text("label", props.label, l_st)
+        }
+        v.field("input", props.label, props.value, spec, send)
+        if !props.helper.is_empty() {
+            let tone = if props.is_error { TextTone.Danger } else { TextTone.Secondary }
+            let h_st = v.style(text_style(theme, .Caption, tone))
+            v.text("helper", props.helper, h_st)
+        }
+    }
+}
