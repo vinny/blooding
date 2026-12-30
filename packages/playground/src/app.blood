@@ -160,6 +160,15 @@ fn draw_overview(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.
         blooding.ui.tab_item(mut v, "t2", "Accessibility", s.segment == 2, theme, .SetSegment { index: 2 })
     }
 
+    if s.segment == 1 {
+        draw_actions(s, move theme, mut v)
+        return
+    }
+    if s.segment == 2 {
+        draw_tokens(s, move theme, mut v)
+        return
+    }
+
     v.row("grid_top", ui.Box { h: .Hug, gap: theme.space(.S3) }) { mut v =>
         blooding.ui.card(mut v, "actions_card", theme, .Elevated, "Actions", "Variants inspired by Bootstrap") { mut v =>
             v.row("btns", blooding.ui.b_row(theme, .S2)) { mut v =>
