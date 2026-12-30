@@ -3,6 +3,6 @@
 /// density and motion scales, and contrast diagnostics. Zero FFI and zero OS dependencies.
 Package {
     name: "blooding_core"
-    version: "0.1.0"
+    version: "0.1.1"
     caps: []
 }
