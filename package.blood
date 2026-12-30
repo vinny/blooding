@@ -1,0 +1,8 @@
+/// Pure Blood core for the Blooding design system: color science helpers,
+/// primitive and semantic design tokens, adaptive Light/Dark/High-Contrast themes,
+/// density and motion scales, and contrast diagnostics. Zero FFI and zero OS dependencies.
+Package {
+    name: "blooding_core"
+    version: "0.1.0"
+    caps: []
+}
