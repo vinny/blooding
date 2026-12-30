@@ -1,0 +1,29 @@
+namespace blooding.iconify.tests
+
+test "rgb_to_hex_string formats brand colors" {
+    let coral = blooding.core.Rgb.from_hex(blooding.core.BRAND_CORAL)
+    assert blooding.iconify.rgb_to_hex_string(coral) == "#F05A67"
+
+    let obsidian = blooding.core.Rgb.from_hex(blooding.core.OBSIDIAN)
+    assert blooding.iconify.rgb_to_hex_string(obsidian) == "#151820"
+}
+
+test "icon sizes map to expected pixel dimensions" {
+    assert blooding.iconify.IconSize.Xs.px() == 14
+    assert blooding.iconify.IconSize.Sm.px() == 16
+    assert blooding.iconify.IconSize.Md.px() == 20
+    assert blooding.iconify.IconSize.Lg.px() == 24
+    assert blooding.iconify.IconSize.Xl.px() == 32
+}
+
+test "icon_primary and icon_colored build specs from theme tokens" {
+    let dark = blooding.core.Theme.blooding_dark()
+    let spec = blooding.iconify.icon_primary("lucide:check", .Md, dark)
+    assert spec.id == "lucide:check"
+    assert spec.size_px == 20
+    assert spec.color_hex == "#F4F6FA"
+
+    let brand_spec = blooding.iconify.icon_colored("lucide:sparkles", .Lg, dark.colors.brand)
+    assert brand_spec.color_hex == "#F05A67"
+    assert brand_spec.size_px == 24
+}
