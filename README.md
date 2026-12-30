@@ -23,7 +23,7 @@ A native-first design system for [Blood](https://github.com/anomalyco/blood).
 
 ![Blooding Playground transitioning between Dark and Light themes](docs/assets/playground-preview.webp)
 
-*Rendered natively by `blooding_playground` using Blood `0.0.26` (`D3D12` + `DirectWrite`). Static captures: [Dark](docs/assets/playground-dark.png) | [Light](docs/assets/playground-light.png).*
+*Rendered natively by `blooding_playground` using Blood `0.0.27` (`D3D12` + `DirectWrite`). Static captures: [Dark](docs/assets/playground-dark.png) | [Light](docs/assets/playground-light.png).*
 
 ## Overview
 
@@ -39,7 +39,7 @@ Blooding is an independent project with **no affiliation** to Tailwind Labs, Boo
 
 ## Requirements
 
-- **Blood `0.0.26`** (pre-alpha). APIs may change across compiler releases.
+- **Blood `0.0.27`** (pre-alpha). APIs may change across compiler releases.
 - Platform build requirements depend on the target backend (see [docs/platform-support.md](docs/platform-support.md)).
 
 ## Using as a Blood dependency
