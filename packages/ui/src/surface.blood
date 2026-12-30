@@ -1,0 +1,213 @@
+namespace blooding.ui
+
+/// Surface tone presets mapped to Blooding semantic colors.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum SurfaceTone {
+    Background
+    Surface
+    Subtle
+    Outlined
+    Elevated
+}
+
+/// Text ink presets mapped to Blooding semantic colors.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum TextTone {
+    Primary
+    Secondary
+    Brand
+    Accent
+    Success
+    Warn
+    Danger
+}
+
+/// Button visual emphasis variants.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum ButtonKind {
+    Primary
+    Secondary
+    Ghost
+    Danger
+}
+
+/// Resolves a `ui.Style` for a surface container using semantic theme tokens.
+pub fn surface_style(
+    theme: blooding.core.Theme,
+    tone: SurfaceTone,
+    radius: blooding.core.Radius,
+    pad: blooding.core.Space,
+) -> ui.Style {
+    let c = theme.colors
+    let r = radius.pt()
+    let p = theme.space(pad)
+    let base = ui.Style.plain().with_radius(r).with_corners(.Rounded).with_pad_all(p)
+    match tone {
+        .Background => base.with_bg(to_ui_color(c.background))
+        .Surface => base.with_bg(to_ui_color(c.surface))
+        .Subtle => base.with_bg(to_ui_color(c.surface_subtle))
+        .Outlined => base
+            .with_bg(ui.Color.clear())
+            .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.border))
+        .Elevated => {
+            let shadow_alpha: f32 = if theme.mode is .Dark { 0.36 } else { 0.14 }
+            let framed = base
+                .with_bg(to_ui_color(c.surface))
+                .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.border))
+            ui.Style { shadow_blur: 12.0, shadow_dy: 4.0, shadow_alpha, ..framed }
+        }
+    }
+}
+
+/// Resolves a text `ui.Color` from a semantic `TextTone`.
+pub fn text_color(theme: blooding.core.Theme, tone: TextTone) -> ui.Color {
+    let c = theme.colors
+    match tone {
+        .Primary => to_ui_color(c.text_primary)
+        .Secondary => to_ui_color(c.text_secondary)
+        .Brand => to_ui_color(c.brand)
+        .Accent => to_ui_color(c.accent)
+        .Success => to_ui_color(c.success)
+        .Warn => to_ui_color(c.warn)
+        .Danger => to_ui_color(c.danger)
+    }
+}
+
+/// Resolves a `ui.Style` for typography roles using semantic text tones.
+pub fn text_style(
+    theme: blooding.core.Theme,
+    role: blooding.core.TypeRole,
+    tone: TextTone,
+) -> ui.Style {
+    ui.Style.plain().with_font(to_ui_font(role)).with_color(text_color(theme, tone))
+}
+
+/// Resolves a themed button `ui.Style` with sRGB-blended hover and pressed fills.
+pub fn button_style(
+    theme: blooding.core.Theme,
+    kind: ButtonKind,
+    size: blooding.core.ControlSize,
+) -> ui.Style {
+    let c = theme.colors
+    let text_ink = to_ui_color(c.text_primary)
+    let on_action = to_ui_color(c.on_action)
+    let pad_y = match size {
+        .Sm => blooding.core.Space.S1
+        .Md => blooding.core.Space.S2
+        .Lg => blooding.core.Space.S3
+    }
+    let pad_x = match size {
+        .Sm => blooding.core.Space.S3
+        .Md => blooding.core.Space.S4
+        .Lg => blooding.core.Space.S6
+    }
+    let base = ui.Style.plain()
+        .with_radius(blooding.core.Radius.Md.pt())
+        .with_corners(.Rounded)
+        .with_font(to_ui_font(.Label))
+        .with_pad(to_ui_insets_xy(pad_x, pad_y, theme.density))
+
+    match kind {
+        .Primary => {
+            let bg = to_ui_color(c.action)
+            ui.Style {
+                bg: .Some(bg)
+                hover_bg: .Some(ui.Color.over_srgb(bg, on_action, 0.10))
+                pressed_bg: .Some(ui.Color.over_srgb(bg, on_action, 0.18))
+                color: .Some(on_action)
+                ..base
+            }
+        }
+        .Secondary => {
+            let bg = to_ui_color(c.surface_subtle)
+            ui.Style {
+                bg: .Some(bg)
+                hover_bg: .Some(ui.Color.over_srgb(bg, text_ink, 0.08))
+                pressed_bg: .Some(ui.Color.over_srgb(bg, text_ink, 0.14))
+                color: .Some(text_ink)
+                ..base
+            }
+        }
+        .Ghost => {
+            let bg = ui.Color.clear()
+            ui.Style {
+                bg: .Some(bg)
+                hover_bg: .Some(ui.Color.over_srgb(to_ui_color(c.surface), text_ink, 0.07))
+                pressed_bg: .Some(ui.Color.over_srgb(to_ui_color(c.surface), text_ink, 0.14))
+                color: .Some(text_ink)
+                ..base
+            }
+        }
+        .Danger => {
+            let bg = to_ui_color(c.danger)
+            let fg = if theme.mode is .Dark { to_ui_color(c.background) } else { ui.Color.from_rgb(0xFFFFFF, 1.0) }
+            ui.Style {
+                bg: .Some(bg)
+                hover_bg: .Some(ui.Color.over_srgb(bg, fg, 0.10))
+                pressed_bg: .Some(ui.Color.over_srgb(bg, fg, 0.18))
+                color: .Some(fg)
+                ..base
+            }
+        }
+    }
+}
+
+/// Emits a themed vertical surface container using Blooding tokens.
+pub fn surface<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    tone: SurfaceTone,
+    radius: blooding.core.Radius,
+    pad: blooding.core.Space,
+    gap: blooding.core.Space,
+    body: |mut ui.View<Msg>| -> (),
+) {
+    let st = v.style(surface_style(theme, tone, radius, pad))
+    v.col(key, ui.Box { h: .Hug, gap: theme.space(gap), style: st }) { mut v =>
+        body(mut v)
+    }
+}
+
+/// Emits a themed heading text leaf.
+pub fn heading<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    text: str,
+) {
+    let st = v.style(text_style(theme, .H1, .Primary))
+    v.text(key, text, st)
+}
+
+/// Emits a themed body text leaf.
+pub fn body_text<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    text: str,
+) {
+    let st = v.style(text_style(theme, .Body, .Primary))
+    v.text(key, text, st)
+}
+
+/// Emits a themed muted caption text leaf.
+pub fn caption<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    text: str,
+) {
+    let st = v.style(text_style(theme, .Caption, .Secondary))
+    v.text(key, text, st)
+}
+
+/// Emits a horizontal hairline divider colored with the semantic border token.
+pub fn divider<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+) {
+    let st = v.style(ui.Style.plain().with_bg(to_ui_color(theme.colors.border)).with_corners(.Sharp))
+    v.rect(key, ui.Box { w: .Fill, h: .Fixed(1.0), style: st })
+}
