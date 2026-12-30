@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Repository skeleton, MIT license, funding configuration, and `.gitignore`.
+- `AGENTS.md` with project conventions and Blood `0.0.26` rules.
+- `README.md` with overview, architecture summary, requirements, and AI disclosure.
+- `docs/platform-support.md` capability matrix grounded in Blood `0.0.26` `pkg/ui`.
+- `docs/architecture.md` layered architecture built over `pkg/ui`, `pkg/ui/tokens`, `pkg/color`, and `pkg/motion`.
+- `docs/decisions/0001-layer-on-blood-pkg-ui.md` recording the decision to layer on Blood's native `pkg/ui`.
