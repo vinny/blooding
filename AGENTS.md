@@ -30,4 +30,4 @@ Rules for working on `blooding`. Read this file before editing code or docs.
 - Components consume semantic tokens, never hardcoded brand hex colors.
 - Treat accessibility (roles, labels, focus order, visible focus, contrast, reduced motion, text scaling) as a core requirement from the start.
 - Keep `README.md` practical and focused (no development phase or status trackers).
-- Keep brand assets aligned with the *Organic Flow* concept (no literal blood drops or medical icons).
+- Keep brand assets aligned with the approved Blooding stylized Kinetic Drip `B` symbol (`logo/`).
