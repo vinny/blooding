@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blooding-dark" data-density="standard">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>blooding - Native-first design system for Blood</title>
+<meta name="description" content="Shape interfaces. Build natively. A native-first design system for Blood layered over pkg/ui, tokens, color, and motion." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform='skewX(-8) translate(6,0)'%3E%3Cpath d='M13 17c0-6.2 5-11 11.2-11H36c8.8 0 14.5 5 14.5 12.2 0 4.5-2.2 7.8-5.8 9.6 4.7 1.6 7.5 5.2 7.5 10.2 0 7.4-6 12-15 12H36c-2.2 0-3 1.4-3 3.4v2.2a3.6 3.6 0 0 1-7.2 0v-2.2c0-2-.9-3.4-3-3.4s-2.6 1-2.6 2.6a3.6 3.6 0 0 1-7.2 0V17Zm12.4-1.2a3.6 3.6 0 0 0 0 7.2h8.8a3.6 3.6 0 0 0 0-7.2h-8.8Zm0 17a4 4 0 0 0 0 8h10a4 4 0 0 0 0-8h-10Z' fill='%23F05A67'/%3E%3C/g%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #151820;
+    --surface: #1D222D;
+    --surface-subtle: #282F3D;
+    --text-primary: #F4F6FA;
+    --text-secondary: #B4BBC8;
+    --border: #394253;
+    --brand: #F05A67;
+    --action: #F47782;
+    --on-action: #151820;
+    --accent: #929EFF;
+    --focus: #929EFF;
+    --success: #40BFA5;
+    --warn: #F2B84B;
+    --danger: #F97066;
+
+    --space-scale: 1;
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --font-display: Sora, Inter, system-ui, -apple-system, sans-serif;
+    --font-sans: Inter, system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --duration: 160ms;
+  }
+
+  [data-theme="blooding-light"] {
+    --bg: #F7F8FB;
+    --surface: #FFFFFF;
+    --surface-subtle: #E7EAF0;
+    --text-primary: #20242D;
+    --text-secondary: #596273;
+    --border: #D7DCE6;
+    --brand: #F05A67;
+    --action: #B83248;
+    --on-action: #FFFFFF;
+    --accent: #7887F5;
+    --focus: #7887F5;
+    --success: #168A78;
+    --warn: #A16207;
+    --danger: #B42318;
+  }
+
+  [data-theme="fluent-dark"] {
+    --bg: #1F1F1F;
+    --surface: #292929;
+    --surface-subtle: #333333;
+    --text-primary: #FFFFFF;
+    --text-secondary: #C7C7C7;
+    --border: #474747;
+    --brand: #479EF5;
+    --action: #479EF5;
+    --on-action: #141414;
+    --accent: #62ABF5;
+    --focus: #479EF5;
+    --success: #54B054;
+    --warn: #F7B955;
+    --danger: #F47F8A;
+  }
+
+  [data-theme="fluent-light"] {
+    --bg: #F5F5F5;
+    --surface: #FFFFFF;
+    --surface-subtle: #EBEBEB;
+    --text-primary: #242424;
+    --text-secondary: #525252;
+    --border: #D1D1D1;
+    --brand: #0F6CBD;
+    --action: #0F6CBD;
+    --on-action: #FFFFFF;
+    --accent: #115EA3;
+    --focus: #0F6CBD;
+    --success: #107C10;
+    --warn: #8A5300;
+    --danger: #B10E1C;
+  }
+
+  [data-theme="minimal-dark"] {
+    --bg: #0E0E10;
+    --surface: #18181B;
+    --surface-subtle: #27272A;
+    --text-primary: #FAFAFA;
+    --text-secondary: #B4B4BC;
+    --border: #3F3F46;
+    --brand: #F4F4F5;
+    --action: #E4E4E7;
+    --on-action: #09090B;
+    --accent: #A1A1AA;
+    --focus: #E4E4E7;
+    --success: #4ADE80;
+    --warn: #FACC15;
+    --danger: #F87171;
+  }
+
+  [data-theme="high-contrast"] {
+    --bg: #000000;
+    --surface: #0A0A0A;
+    --surface-subtle: #1A1A1A;
+    --text-primary: #FFFFFF;
+    --text-secondary: #E5E7EB;
+    --border: #FFFFFF;
+    --brand: #FF8A95;
+    --action: #FF8A95;
+    --on-action: #000000;
+    --accent: #B4BEFF;
+    --focus: #FFFF00;
+    --success: #6EE7B7;
+    --warn: #FDE047;
+    --danger: #FCA5A5;
+  }
+
+  [data-density="compact"] { --space-scale: 0.85; }
+  [data-density="comfortable"] { --space-scale: 1.15; }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { --duration: 0ms; }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    transition: background-color var(--duration) ease, color var(--duration) ease;
+    overflow-x: clip;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-inline: 24px;
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 64px;
+    flex-wrap: wrap;
+    padding-block: 10px;
+  }
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    text-decoration: none;
+  }
+  .brand-link:hover { text-decoration: none; }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .nav a {
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .nav a:hover { color: var(--text-primary); text-decoration: none; }
+
+  .theme-select {
+    background: var(--surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 6px 10px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* Sections */
+  section {
+    padding-block: 64px;
+    border-bottom: 1px solid var(--border);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .hero {
+    padding-block: 64px 56px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4.4vw, 48px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    margin-bottom: 16px;
+  }
+  .hero p {
+    color: var(--text-secondary);
+    font-size: 17px;
+    max-width: 48ch;
+    margin-bottom: 28px;
+  }
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .preview-frame {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .preview-frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .preview-caption {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+  }
+
+  h2.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    margin-bottom: 8px;
+  }
+  .section-lead {
+    color: var(--text-secondary);
+    font-size: 15.5px;
+    max-width: 64ch;
+    margin-bottom: 28px;
+  }
+
+  /* Controls & Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: calc(9px * var(--space-scale)) calc(16px * var(--space-scale));
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--duration) ease, opacity var(--duration) ease;
+  }
+  .btn:hover { text-decoration: none; opacity: 0.92; }
+  .btn-primary { background: var(--action); color: var(--on-action); }
+  .btn-secondary { background: var(--surface-subtle); color: var(--text-primary); border-color: var(--border); }
+  .btn-ghost { background: transparent; color: var(--text-primary); border-color: transparent; }
+  .btn-ghost:hover { background: var(--surface-subtle); }
+  .btn-danger { background: var(--danger); color: #151820; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { padding: calc(6px * var(--space-scale)) calc(12px * var(--space-scale)); font-size: 13px; }
+  .btn-lg { padding: calc(12px * var(--space-scale)) calc(22px * var(--space-scale)); font-size: 15px; }
+
+  /* Two-column flat grid */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: calc(20px * var(--space-scale));
+    display: flex;
+    flex-direction: column;
+    gap: calc(14px * var(--space-scale));
+  }
+  .panel h3 {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .panel p.muted { color: var(--text-secondary); font-size: 13.5px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: calc(10px * var(--space-scale));
+    flex-wrap: wrap;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+  }
+  .badge-brand { color: var(--brand); border-color: var(--brand); background: transparent; }
+  .badge-success { color: var(--success); border-color: var(--success); background: transparent; }
+  .badge-warn { color: var(--warn); border-color: var(--warn); background: transparent; }
+  .badge-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+
+  /* Segmented control */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 3px;
+    gap: 2px;
+  }
+  .segmented button {
+    background: transparent;
+    color: var(--text-secondary);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .segmented button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text-primary);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tab-btn[aria-selected="true"] {
+    color: var(--action);
+    border-bottom-color: var(--action);
+  }
+
+  /* Switch & Progress */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: background-color var(--duration) ease;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text-secondary);
+    transition: transform var(--duration) ease, background-color var(--duration) ease;
+  }
+  input[type="checkbox"]:checked + .switch {
+    background: var(--action);
+    border-color: var(--action);
+  }
+  input[type="checkbox"]:checked + .switch::after {
+    transform: translateX(18px);
+    background: var(--on-action);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: 999px;
+  }
+
+  /* Alert */
+  .alert {
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--success);
+    background: var(--surface);
+    font-size: 14px;
+  }
+  .alert strong { color: var(--success); display: block; margin-bottom: 2px; }
+
+  /* Contrast Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--text-secondary); font-weight: 500; }
+  td.mono, code, pre { font-family: var(--font-mono); }
+
+  pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-x: auto;
+    color: var(--text-primary);
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 16px;
+  }
+  summary { cursor: pointer; font-weight: 500; font-size: 14px; }
+  details p { margin-top: 8px; color: var(--text-secondary); font-size: 13.5px; }
+
+  footer {
+    padding-block: 36px;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 860px) {
+    .hero, .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    section { padding-block: 44px; }
+  }
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="#top">
+        <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+          <g transform="skewX(-8) translate(6, 0)">
+            <path d="M13 17c0-6.2 5-11 11.2-11H36c8.8 0 14.5 5 14.5 12.2 0 4.5-2.2 7.8-5.8 9.6 4.7 1.6 7.5 5.2 7.5 10.2 0 7.4-6 12-15 12H36c-2.2 0-3 1.4-3 3.4v2.2a3.6 3.6 0 0 1-7.2 0v-2.2c0-2-.9-3.4-3-3.4s-2.6 1-2.6 2.6a3.6 3.6 0 0 1-7.2 0V17Zm12.4-1.2a3.6 3.6 0 0 0 0 7.2h8.8a3.6 3.6 0 0 0 0-7.2h-8.8Zm0 17a4 4 0 0 0 0 8h10a4 4 0 0 0 0-8h-10Z" fill="#F05A67"/>
+          </g>
+        </svg>
+        <span>blooding</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#components">Components</a>
+        <a href="#tokens">Tokens</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/vinny/blooding">GitHub</a>
+        <label class="sr-only" for="theme-picker">Theme preset</label>
+        <select id="theme-picker" class="theme-select" aria-label="Theme preset">
+          <option value="blooding-dark">Blooding Dark</option>
+          <option value="blooding-light">Blooding Light</option>
+          <option value="fluent-dark">Fluent 2 Dark</option>
+          <option value="fluent-light">Fluent 2 Light</option>
+          <option value="minimal-dark">Minimal Dark</option>
+          <option value="high-contrast">High Contrast</option>
+        </select>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div>
+        <h1>Shape interfaces.<br />Build natively.</h1>
+        <p>A native-first design system for Blood 0.0.26, layered over <code>pkg/ui</code>, <code>pkg/ui/tokens</code>, <code>pkg/color</code>, and <code>pkg/motion</code>. No CSS parser, no HTML, no WebView.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary btn-lg" href="#install">Add to package.blood</a>
+          <a class="btn btn-secondary btn-lg" href="#components">Explore components</a>
+        </div>
+      </div>
+      <figure class="preview-frame">
+        <img src="assets/playground-preview.webp" alt="Blooding Playground rendered natively with Blood D3D12 and DirectWrite, cycling between Dark and Light themes" width="1200" height="800" />
+        <figcaption class="preview-caption">Native GPU render from <code>blooding_playground</code> on Blood 0.0.26 (D3D12 + DirectWrite).</figcaption>
+      </figure>
+    </section>
+
+    <section id="components">
+      <h2 class="section-title">Component showcase</h2>
+      <p class="section-lead">Switch themes in the header or adjust density below to see how Blooding semantic tokens update every control consistently.</p>
+
+      <div class="row" style="margin-bottom: 20px;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Density:</span>
+        <div class="segmented" role="group" aria-label="Density">
+          <button type="button" data-density-btn="compact" aria-pressed="false">Compact</button>
+          <button type="button" data-density-btn="standard" aria-pressed="true">Standard</button>
+          <button type="button" data-density-btn="comfortable" aria-pressed="false">Comfortable</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Showcase tabs">
+        <button class="tab-btn" type="button" role="tab" aria-selected="true" data-tab="actions">Actions &amp; feedback</button>
+        <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="inputs">Inputs &amp; state</button>
+      </div>
+
+      <div id="tab-actions" class="grid-2">
+        <div class="panel">
+          <h3>Buttons &amp; badges</h3>
+          <p class="muted">Variants inspired by Bootstrap, driven by semantic tokens.</p>
+          <div class="row">
+            <button class="btn btn-primary" type="button" id="demo-counter">Clicked 0</button>
+            <button class="btn btn-secondary" type="button">Secondary</button>
+            <button class="btn btn-ghost" type="button">Ghost</button>
+            <button class="btn btn-danger" type="button">Danger</button>
+            <button class="btn btn-secondary" type="button" disabled>Disabled</button>
+          </div>
+          <div class="row">
+            <span class="badge badge-brand">Brand</span>
+            <span class="badge badge-success">WCAG AA</span>
+            <span class="badge badge-warn">Pre-alpha</span>
+            <span class="badge badge-danger">Danger</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Progress &amp; feedback</h3>
+          <p class="muted">Theme-aware progress bar, alert surface, and accordion.</p>
+          <div class="progress-track" aria-label="Example progress">
+            <div class="progress-fill" style="width: 72%;"></div>
+          </div>
+          <div class="alert">
+            <strong>Contrast Inspector</strong>
+            All checked semantic pairs are measured live in the table below.
+          </div>
+          <details>
+            <summary>Single GUI dependency</summary>
+            <p>GUI apps add <code>blooding_ui</code> once. Pure tools and CLIs can depend on <code>blooding_core</code> with <code>caps: []</code> and zero FFI.</p>
+          </details>
+        </div>
+      </div>
+
+      <div id="tab-inputs" class="grid-2" hidden>
+        <div class="panel">
+          <h3>Switches</h3>
+          <p class="muted">Accessible toggles synced with the page theme.</p>
+          <label class="toggle-row">
+            <input type="checkbox" class="sr-only" checked />
+            <span class="switch" aria-hidden="true"></span>
+            <span>Use semantic tokens only</span>
+          </label>
+          <label class="toggle-row">
+            <input type="checkbox" class="sr-only" id="demo-motion" />
+            <span class="switch" aria-hidden="true"></span>
+            <span>Reduced motion</span>
+          </label>
+        </div>
+        <div class="panel">
+          <h3>Inspiration</h3>
+          <p class="muted">Conceptual references only - no affiliation, no CSS runtime.</p>
+          <div class="row">
+            <span class="badge">Tailwind CSS utilities</span>
+            <span class="badge">Bootstrap components</span>
+            <span class="badge">Fluent 2 optional theme</span>
+          </div>
+          <p class="muted">Icons integrate optionally through <code>blood-iconify</code> via <code>adapters/iconify</code> without duplicating parsing or caching.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens">
+      <h2 class="section-title">Tokens &amp; live WCAG contrast</h2>
+      <p class="section-lead">Exact foreground/background contrast ratios computed dynamically for the selected preset using the IEC 61966-2-1 formula from <code>blooding_core</code>.</p>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>Semantic pair</th>
+              <th>Foreground</th>
+              <th>Background</th>
+              <th>Ratio</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="contrast-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2 class="section-title">Install as a Blood dependency</h2>
+      <p class="section-lead">Add <code>blooding_ui</code> once in your <code>package.blood</code> to pull tokens, themes, typed utilities, and components together.</p>
+      <div class="grid-2">
+        <pre><code>Package {
+    name: "my_app"
+    entry: "my_app.main"
+    caps: []
+    deps: [
+        Dep {
+            name: "blooding_ui"
+            source: .Git {
+                url: "https://github.com/vinny/blooding"
+                subdir: "packages/ui"
+            }
+            allow_ffi: true
+            allow_callbacks: ["blood_ui_live_relayout_cb"]
+        },
+    ]
+}</code></pre>
+        <pre><code>fn draw(s: State, mut v: ui.View&lt;Msg&gt;) {
+    let theme = blooding.core.Theme.blooding_dark()
+    blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =&gt;
+        blooding.ui.card(mut v, "card", theme, .Elevated, "Hello", "Built natively") { mut v =&gt;
+            blooding.ui.button(mut v, "ok", "Clicked ${s.count}", theme, .Primary, .Md, false, .Save)
+        }
+    }
+}</code></pre>
+      </div>
+    </section>
+
+    <section>
+      <div class="grid-3">
+        <div class="panel">
+          <h3>blooding_core</h3>
+          <p class="muted">Pure (<code>caps: []</code>, zero FFI): color helpers, WCAG contrast math, scales, 7 theme presets, and diagnostics.</p>
+        </div>
+        <div class="panel">
+          <h3>blooding_ui</h3>
+          <p class="muted">Single GUI dependency: <code>pkg/ui</code> bridge, Tailwind-inspired utilities, and 18 themed components.</p>
+        </div>
+        <div class="panel">
+          <h3>blooding_iconify</h3>
+          <p class="muted">Optional adapter passing Blooding tokens and sizes straight into <code>blood-iconify</code>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <span>MIT License - Copyright (c) 2026 Vinny</span>
+    <span class="row">
+      <a href="https://github.com/vinny/blooding">GitHub</a>
+      <a href="https://ko-fi.com/vinny1">Ko-fi</a>
+    </span>
+  </footer>
+
+<script>
+  const THEMES = {
+    "blooding-dark":  { bg: "#151820", surface: "#1D222D", text: "#F4F6FA", secondary: "#B4BBC8", action: "#F47782", onAction: "#151820", focus: "#929EFF" },
+    "blooding-light": { bg: "#F7F8FB", surface: "#FFFFFF", text: "#20242D", secondary: "#596273", action: "#B83248", onAction: "#FFFFFF", focus: "#7887F5" },
+    "fluent-dark":    { bg: "#1F1F1F", surface: "#292929", text: "#FFFFFF", secondary: "#C7C7C7", action: "#479EF5", onAction: "#141414", focus: "#479EF5" },
+    "fluent-light":   { bg: "#F5F5F5", surface: "#FFFFFF", text: "#242424", secondary: "#525252", action: "#0F6CBD", onAction: "#FFFFFF", focus: "#0F6CBD" },
+    "minimal-dark":   { bg: "#0E0E10", surface: "#18181B", text: "#FAFAFA", secondary: "#B4B4BC", action: "#E4E4E7", onAction: "#09090B", focus: "#E4E4E7" },
+    "high-contrast":  { bg: "#000000", surface: "#0A0A0A", text: "#FFFFFF", secondary: "#E5E7EB", action: "#FF8A95", onAction: "#000000", focus: "#FFFF00" },
+  };
+
+  function toLin(c) {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+  function lum(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return 0.2126 * toLin((n >> 16) & 255) + 0.7152 * toLin((n >> 8) & 255) + 0.0722 * toLin(n & 255);
+  }
+  function ratio(a, b) {
+    const la = lum(a), lb = lum(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
+  function renderContrast(name) {
+    const t = THEMES[name];
+    const pairs = [
+      ["text_primary / background", t.text, t.bg, 4.5],
+      ["text_primary / surface", t.text, t.surface, 4.5],
+      ["text_secondary / background", t.secondary, t.bg, 4.5],
+      ["text_secondary / surface", t.secondary, t.surface, 4.5],
+      ["on_action / action", t.onAction, t.action, 4.5],
+      ["focus / background", t.focus, t.bg, 3.0],
+    ];
+    const tbody = document.getElementById("contrast-body");
+    tbody.innerHTML = pairs.map(([label, fg, bg, min]) => {
+      const r = ratio(fg, bg);
+      const ok = r >= min;
+      return `<tr>
+        <td>${label}</td>
+        <td class="mono"><span class="swatch" style="background:${fg}"></span>${fg}</td>
+        <td class="mono"><span class="swatch" style="background:${bg}"></span>${bg}</td>
+        <td class="mono">${r.toFixed(2)}:1</td>
+        <td><span class="badge ${ok ? "badge-success" : "badge-danger"}">${ok ? "PASS AA" : "WARN"}</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  const root = document.documentElement;
+  const picker = document.getElementById("theme-picker");
+  picker.addEventListener("change", () => {
+    root.setAttribute("data-theme", picker.value);
+    renderContrast(picker.value);
+  });
+
+  document.querySelectorAll("[data-density-btn]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const d = btn.getAttribute("data-density-btn");
+      root.setAttribute("data-density", d);
+      document.querySelectorAll("[data-density-btn]").forEach(b => {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-tab");
+      document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+      document.getElementById("tab-actions").hidden = target !== "actions";
+      document.getElementById("tab-inputs").hidden = target !== "inputs";
+    });
+  });
+
+  let count = 0;
+  document.getElementById("demo-counter").addEventListener("click", (e) => {
+    count += 1;
+    e.currentTarget.textContent = `Clicked ${count}`;
+  });
+
+  document.getElementById("demo-motion").addEventListener("change", (e) => {
+    root.style.setProperty("--duration", e.target.checked ? "0ms" : "160ms");
+  });
+
+  renderContrast("blooding-dark");
+</script>
+</body>
+</html>
