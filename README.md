@@ -16,9 +16,9 @@ A native-first design system for [Blood](https://github.com/anomalyco/blood).
 
 ---
 
-![Blooding Playground rendered natively with Blood D3D12 and DirectWrite](docs/assets/playground-dark.png)
+![Blooding Playground transitioning between Dark and Light themes](docs/assets/playground-preview.webp)
 
-*Screenshot rendered natively by `blooding_playground` using Blood `0.0.26` (`D3D12` + `DirectWrite`).*
+*Rendered natively by `blooding_playground` using Blood `0.0.26` (`D3D12` + `DirectWrite`). Static captures: [Dark](docs/assets/playground-dark.png) | [Light](docs/assets/playground-light.png).*
 
 ## Overview
 
