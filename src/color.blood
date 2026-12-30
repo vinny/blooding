@@ -1,0 +1,103 @@
+namespace blooding.core
+
+/// An sRGB color stored as 8-bit channels (`0..=255`).
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub struct Rgb {
+    r: u8
+    g: u8
+    b: u8
+}
+
+/// An sRGB color with an 8-bit alpha channel (`0` transparent, `255` opaque).
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub struct Rgba {
+    r: u8
+    g: u8
+    b: u8
+    a: u8
+}
+
+/// Linear-space RGBA color (`0.0..=1.0`), matching Blood's `ui.Color` convention.
+@derive(Copy, std.Show)
+pub struct LinearRgba {
+    r: f32
+    g: f32
+    b: f32
+    a: f32
+}
+
+/// Builds an `Rgb` value from a packed `0xRRGGBB` integer.
+pub fn Rgb.from_hex(hex: u32) -> Rgb {
+    let r = ((hex >> 16) & 0xff).to_u8()
+    let g = ((hex >> 8) & 0xff).to_u8()
+    let b = (hex & 0xff).to_u8()
+    Rgb { r, g, b }
+}
+
+/// Converts an `Rgb` value back into a packed `0xRRGGBB` integer.
+pub fn Rgb.to_hex(c: Rgb) -> u32 {
+    (c.r.to_u32() << 16) | (c.g.to_u32() << 8) | c.b.to_u32()
+}
+
+/// Promotes an `Rgb` color to an opaque `Rgba` color.
+pub fn Rgb.with_alpha(c: Rgb, a: u8) -> Rgba {
+    Rgba { r: c.r, g: c.g, b: c.b, a }
+}
+
+/// Builds an opaque `Rgba` value from a packed `0xRRGGBB` integer.
+pub fn Rgba.from_hex(hex: u32) -> Rgba {
+    Rgb.from_hex(hex).with_alpha(255)
+}
+
+/// Builds an `Rgba` value from a packed `0xRRGGBBAA` integer.
+pub fn Rgba.from_hex_alpha(hex: u32) -> Rgba {
+    let r = ((hex >> 24) & 0xff).to_u8()
+    let g = ((hex >> 16) & 0xff).to_u8()
+    let b = ((hex >> 8) & 0xff).to_u8()
+    let a = (hex & 0xff).to_u8()
+    Rgba { r, g, b, a }
+}
+
+/// Drops the alpha channel and returns the underlying `Rgb`.
+pub fn Rgba.rgb(c: Rgba) -> Rgb {
+    Rgb { r: c.r, g: c.g, b: c.b }
+}
+
+/// Converts one sRGB channel byte (`0..=255`) to linear light (`0.0..=1.0`)
+/// using the IEC 61966-2-1 transfer function.
+pub fn srgb_byte_to_linear(v: u8) -> f32 {
+    let s = v.to_f64() / 255.0
+    let lin = if s <= 0.04045 {
+        s / 12.92
+    } else {
+        std.f64.pow((s + 0.055) / 1.055, 2.4)
+    }
+    lin.to_f32()
+}
+
+/// Converts an `Rgba` color from sRGB into linear-space `LinearRgba`.
+pub fn Rgba.to_linear(c: Rgba) -> LinearRgba {
+    LinearRgba {
+        r: srgb_byte_to_linear(c.r)
+        g: srgb_byte_to_linear(c.g)
+        b: srgb_byte_to_linear(c.b)
+        a: c.a.to_f32() / 255.0
+    }
+}
+
+/// WCAG 2.1 relative luminance (`0.0` black .. `1.0` white) for an `Rgb` color.
+pub fn Rgb.luminance(c: Rgb) -> f32 {
+    let r = srgb_byte_to_linear(c.r)
+    let g = srgb_byte_to_linear(c.g)
+    let b = srgb_byte_to_linear(c.b)
+    0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/// WCAG 2.1 contrast ratio (`1.0..=21.0`) between two `Rgb` colors.
+pub fn contrast_ratio(a: Rgb, b: Rgb) -> f32 {
+    let la = a.luminance()
+    let lb = b.luminance()
+    let lighter = if la >= lb { la } else { lb }
+    let darker = if la >= lb { lb } else { la }
+    (lighter + 0.05) / (darker + 0.05)
+}
