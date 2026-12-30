@@ -1,0 +1,123 @@
+namespace blooding.playground
+
+/// Messages handled by the Blooding Playground.
+@derive(Copy, std.Eq)
+pub enum PlaygroundMsg {
+    SetMode { mode: blooding.core.ThemeMode }
+    SetDensity { density: blooding.core.Density }
+    ToggleReducedMotion
+    ToggleCheck
+    ToggleSwitch
+    IncrementCounter
+    NameChanged
+}
+
+/// Interactive state for the Blooding Playground MVP.
+@derive(Copy)
+pub struct PlaygroundState {
+    mode: blooding.core.ThemeMode = .Dark
+    density: blooding.core.Density = .Standard
+    reduced_motion: bool = false
+    agreed: bool = true
+    notifications: bool = false
+    counter: u64 = 0
+}
+
+/// Resolves the active `blooding.core.Theme` from the current playground settings.
+pub fn resolve_theme(s: PlaygroundState) -> blooding.core.Theme {
+    let base = match s.mode {
+        .Light => blooding.core.Theme.blooding_light()
+        .Dark => blooding.core.Theme.blooding_dark()
+        .HighContrast => blooding.core.Theme.blooding_high_contrast()
+    }
+    base.with_density(s.density).with_reduced_motion(s.reduced_motion)
+}
+
+/// Updates playground state in response to user interactions.
+pub fn on_playground(
+    mut s: PlaygroundState,
+    move msg: PlaygroundMsg,
+    move cmds: ui.Cmds<PlaygroundMsg>,
+) -> ui.Cmds<PlaygroundMsg> {
+    match move msg {
+        .SetMode { mode } => s.mode = mode
+        .SetDensity { density } => s.density = density
+        .ToggleReducedMotion => s.reduced_motion = !s.reduced_motion
+        .ToggleCheck => s.agreed = !s.agreed
+        .ToggleSwitch => s.notifications = !s.notifications
+        .IncrementCounter => s.counter += 1
+        .NameChanged => {}
+    }
+    move cmds
+}
+
+/// Draws the Blooding Playground UI tree.
+pub fn draw_playground(s: PlaygroundState, mut v: ui.View<PlaygroundMsg>) {
+    let theme = resolve_theme(s)
+    let audit = theme.audit_contrast()
+    let audit_ok = audit.len() == 0
+    let audit_tone = if audit_ok { blooding.ui.FeedbackTone.Success } else { blooding.ui.FeedbackTone.Warn }
+    let audit_msg = if audit_ok {
+        "All checked foreground/background pairs pass WCAG AA."
+    } else {
+        "${audit.len()} contrast warning(s) detected."
+    }
+    let check_state = if s.agreed {
+        blooding.ui.CheckState.Checked
+    } else {
+        blooding.ui.CheckState.Unchecked
+    }
+
+    blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S4) { mut v =>
+        v.col("header", ui.Box { h: .Hug, gap: 4.0 }) { mut v =>
+            blooding.ui.heading(mut v, "title", theme, "blooding playground")
+            blooding.ui.caption(mut v, "subtitle", theme, "Shape interfaces. Build natively.")
+        }
+
+        blooding.ui.card(mut v, "theme_card", theme, .Surface, "Theme & Density", "Switch modes live") { mut v =>
+            v.row("modes", ui.Box { h: .Hug, gap: theme.space(.S2) }) { mut v =>
+                blooding.ui.button(mut v, "light", "Light", theme, .Secondary, .Sm, false, .SetMode { mode: .Light })
+                blooding.ui.button(mut v, "dark", "Dark", theme, .Secondary, .Sm, false, .SetMode { mode: .Dark })
+                blooding.ui.button(mut v, "hc", "High Contrast", theme, .Secondary, .Sm, false, .SetMode { mode: .HighContrast })
+            }
+            v.row("densities", ui.Box { h: .Hug, gap: theme.space(.S2) }) { mut v =>
+                blooding.ui.button(mut v, "compact", "Compact", theme, .Ghost, .Sm, false, .SetDensity { density: .Compact })
+                blooding.ui.button(mut v, "standard", "Standard", theme, .Ghost, .Sm, false, .SetDensity { density: .Standard })
+                blooding.ui.button(mut v, "comfortable", "Comfortable", theme, .Ghost, .Sm, false, .SetDensity { density: .Comfortable })
+            }
+            blooding.ui.switch(mut v, "reduced_motion", "Reduced motion", s.reduced_motion, theme, .ToggleReducedMotion)
+            blooding.ui.alert(mut v, "contrast_audit", theme, audit_tone, "Contrast Inspector", audit_msg)
+        }
+
+        blooding.ui.card(mut v, "catalog_card", theme, .Elevated, "Component Catalog", "Core semantic controls") { mut v =>
+            v.row("badges", ui.Box { h: .Hug, gap: theme.space(.S2) }) { mut v =>
+                blooding.ui.badge(mut v, "b_brand", theme, .Brand, "Brand")
+                blooding.ui.badge(mut v, "b_accent", theme, .Accent, "Accent")
+                blooding.ui.badge(mut v, "b_ok", theme, .Success, "Success")
+                blooding.ui.badge(mut v, "b_warn", theme, .Warn, "Warn")
+                blooding.ui.badge(mut v, "b_danger", theme, .Danger, "Danger")
+            }
+            blooding.ui.divider(mut v, "div", theme)
+            blooding.ui.checkbox(mut v, "agree", "Use semantic tokens only", check_state, theme, .ToggleCheck)
+            blooding.ui.switch(mut v, "notify", "Enable notifications", s.notifications, theme, .ToggleSwitch)
+            blooding.ui.text_field(
+                mut v,
+                "project",
+                blooding.ui.TextFieldProps { label: "Project name", value: "blooding", helper: "Lowercase identifier" },
+                theme,
+                |move _txt| PlaygroundMsg.NameChanged,
+            )
+            v.row("actions", ui.Box { h: .Hug, gap: theme.space(.S2) }) { mut v =>
+                blooding.ui.button(mut v, "primary", "Clicked ${s.counter}", theme, .Primary, .Md, false, .IncrementCounter)
+                blooding.ui.button(mut v, "danger", "Danger", theme, .Danger, .Md, false, .IncrementCounter)
+                blooding.ui.button(mut v, "locked", "Disabled", theme, .Secondary, .Md, true, .IncrementCounter)
+            }
+        }
+    }
+}
+
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        ui.run("Blooding Playground", 640.0, 720.0, PlaygroundState {}, draw_playground, on_playground)
+    }
+}
