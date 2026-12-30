@@ -16,25 +16,129 @@ A native-first design system for [Blood](https://github.com/anomalyco/blood).
 
 ---
 
+![Blooding Playground rendered natively with Blood D3D12 and DirectWrite](docs/assets/playground-dark.png)
+
+*Screenshot rendered natively by `blooding_playground` using Blood `0.0.26` (`D3D12` + `DirectWrite`).*
+
 ## Overview
 
-**Blooding** is a native-first design system for building consistent, accessible, and expressive interfaces in Blood. It layers design tokens, themes, typed composition helpers, components, accessibility contracts, and an interactive playground on top of Blood's built-in native UI stack (`pkg/ui`, `pkg/ui/tokens`, `pkg/color`, and `pkg/motion`).
+**Blooding** is a native-first design system for building consistent, accessible, and expressive interfaces in Blood. It layers design tokens, themes, typed composition utilities, components, contrast diagnostics, and an interactive playground directly on top of Blood's built-in native UI stack (`pkg/ui`, `pkg/ui/tokens`, `pkg/color`, and `pkg/motion`).
 
-Blooding is its own design system — it is not a port of Tailwind, Bootstrap, or Fluent 2, and it does not wrap HTML, CSS, or a WebView as a rendering layer.
+Blooding takes conceptual inspiration from three established systems:
+
+- **Tailwind CSS** - typed composition utilities (`s_bg`, `s_pad`, `s_rounded`, `s_border`, `s_shadow`, `s_text`, `b_row`, `b_gap`) mapped to semantic tokens instead of CSS strings.
+- **Bootstrap** - predictable component organization, sizes, and variants (`button`, `card`, `badge`, `alert`, `checkbox`, `switch`, `text_field`, `tabs`, `segmented_control`, `button_group`, `list_item`, `breadcrumbs`, `avatar`, `progress`, `skeleton`, `accordion`, `toast`, `dialog`).
+- **Fluent 2** - optional inspired light/dark theme presets alongside Blooding's own visual identity.
+
+Blooding is an independent project with **no affiliation** to Tailwind Labs, Bootstrap, or Microsoft. It does not parse CSS, render HTML, or rely on a WebView.
 
 ## Requirements
 
 - **Blood `0.0.26`** (pre-alpha). APIs may change across compiler releases.
-- Platform toolchains depend on the target backend you build for (see [docs/platform-support.md](docs/platform-support.md)).
+- Platform build requirements depend on the target backend (see [docs/platform-support.md](docs/platform-support.md)).
+
+## Using as a Blood dependency
+
+### Recommended: single GUI dependency (`blooding_ui`)
+
+For GUI apps, add `blooding_ui` once in your `package.blood` (it pulls `blooding_core` automatically and exposes tokens, themes, utilities, and all components):
+
+```blood
+Package {
+    name: "my_app"
+    entry: "my_app.main"
+    caps: []
+    deps: [
+        Dep {
+            name: "blooding_ui"
+            source: .Git { url: "https://github.com/vinny/blooding", subdir: "packages/ui" }
+            allow_ffi: true
+            allow_callbacks: ["blood_ui_live_relayout_cb"]
+        },
+    ]
+}
+```
+
+Then lock and fetch dependencies:
+
+```sh
+blood pkg lock
+blood pkg fetch
+```
+
+### Pure tokens and themes only (`blooding_core`)
+
+If you only need colors, scales, themes, and WCAG contrast checks (for example in CLIs, `pkg/tui`, or headless tooling), depend on `blooding_core` alone. It has `caps: []` and zero FFI:
+
+```blood
+deps: [
+    Dep {
+        name: "blooding_core"
+        source: .Git { url: "https://github.com/vinny/blooding" }
+    },
+]
+```
+
+### Optional icon integration (`blooding_iconify`)
+
+To combine Blooding tokens with [`blood-iconify`](https://github.com/vinny/blood-iconify) without duplicating icon parsing or caching, add the optional adapter in [adapters/iconify/README.md](adapters/iconify/README.md).
+
+## Minimal example
+
+```blood
+namespace my_app
+
+@derive(Copy, std.Eq)
+enum Msg { Save }
+
+@derive(Copy)
+struct State { count: u64 = 0 }
+
+fn draw(s: State, mut v: ui.View<Msg>) {
+    let theme = blooding.core.Theme.blooding_dark()
+    blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =>
+        blooding.ui.card(mut v, "card", theme, .Elevated, "Counter", "Built with blooding") { mut v =>
+            blooding.ui.badge(mut v, "status", theme, .Success, "WCAG AA")
+            blooding.ui.button(mut v, "save", "Clicked ${s.count}", theme, .Primary, .Md, false, .Save)
+        }
+    }
+}
+
+fn on(mut s: State, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    match move msg {
+        .Save => s.count += 1
+    }
+    move cmds
+}
+
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        ui.run("Blooding Example", 420.0, 260.0, State {}, draw, on)
+    }
+}
+```
+
+## Themes
+
+Built-in presets available via `blooding.core.Theme.from_preset(...)`:
+
+- `BloodingLight` / `BloodingDark` (default brand identity)
+- `FluentLight` / `FluentDark` (Fluent 2-inspired optional presets)
+- `MinimalLight` / `MinimalDark` (monochrome optional presets)
+- `HighContrast` (accessibility preset)
+
+All 7 built-in presets pass the automated WCAG 2.1 AA contrast audit (`theme.audit_contrast()` and `theme.contrast_report()`).
 
 ## Packages
 
-- **`blooding_core`** (`.`, pure, `caps: []`): color helpers, WCAG 2.1 contrast math, primitive and semantic tokens, themes (`Blooding Light`, `Blooding Dark`, `Blooding High Contrast`), and contrast diagnostics.
-- **`blooding_ui`** (`packages/ui`): bridge to `pkg/ui`, semantic styles, layout helpers, and themed components (`button`, `card`, `badge`, `alert`, `checkbox`, `switch`, `text_field`, `divider`).
-- **`blooding_playground`** (`packages/playground`): interactive playground with live theme/density switching, reduced-motion toggle, contrast audit inspector, and component catalog.
-- **`blooding_iconify`** (`adapters/iconify`, pure, `caps: []`): optional adapter passing Blooding theme colors and tokenized sizes to [`blood-iconify`](https://github.com/vinny/blood-iconify) without duplicating parsing or caching.
+| Package | Path | Role |
+|---|---|---|
+| `blooding_core` | `.` | Pure (`caps: []`, zero FFI): color math, WCAG contrast, scales, themes, diagnostics |
+| `blooding_ui` | `packages/ui` | Single GUI dependency: `pkg/ui` bridge, typed utilities, and themed components |
+| `blooding_playground` | `packages/playground` | Interactive catalog, theme/density switcher, variant matrix, and contrast inspector |
+| `blooding_iconify` | `adapters/iconify` | Optional adapter (`caps: []`) passing Blooding tokens to `blood-iconify` |
 
-See [docs/architecture.md](docs/architecture.md) and [docs/decisions/](docs/decisions/) for details.
+See [docs/architecture.md](docs/architecture.md) and [docs/decisions/](docs/decisions/) for design details.
 
 ## Development
 
@@ -46,10 +150,17 @@ blood check packages/playground && blood test packages/playground/tests/ && bloo
 blood check adapters/iconify && blood test adapters/iconify/tests/ && blood lint adapters/iconify
 ```
 
-To run the interactive playground locally (on platforms with a configured `pkg/ui` backend):
+Run the interactive playground:
 
 ```sh
 blood run blooding.playground.main
+```
+
+Render a headless PNG screenshot (where the target GPU backend is available):
+
+```sh
+blood build packages/playground -o build/playground.exe
+./build/playground.exe --headless-render docs/assets/playground-dark.png --frames 2
 ```
 
 ## AI Disclosure
@@ -58,4 +169,4 @@ This project is developed with the help of AI coding assistants. Architecture de
 
 ## License
 
-MIT — Copyright (c) 2026 Vinny. See [LICENSE](LICENSE).
+MIT - Copyright (c) 2026 Vinny. See [LICENSE](LICENSE).
