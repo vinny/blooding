@@ -36,4 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rebuilt `blooding_playground` with sidebar navigation, live theme/density/accent controls, button variant matrix, contrast report view, and code snippet accordion.
 - Real native GPU screenshot `docs/assets/playground-dark.png` rendered via Blood `0.0.26` Windows D3D12 + DirectWrite backend.
 - Real native Light theme screenshot `docs/assets/playground-light.png` and animated WebP preview `docs/assets/playground-preview.webp` cycling smoothly between Dark and Light.
+
+### Changed
+- Updated brand SVGs in `logo/` to the approved Kinetic Italic Drip `B` symbol.
 - Expanded `README.md` with dependency instructions, minimal example, Tailwind/Bootstrap/Fluent 2 inspiration notes, theme list, and screenshot (using `-` instead of em-dash).
