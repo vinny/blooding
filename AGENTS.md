@@ -14,7 +14,7 @@ Rules for working on `blooding`. Read this file before editing code or docs.
 - Never push, tag, or publish a release without explicit approval from the maintainer.
 
 ## Blood Toolchain Rules
-- Target Blood version: **`0.0.27`** (pre-alpha). Verify installed version with `blood --version` before assuming APIs.
+- Target Blood version: **`0.0.28`** (pre-alpha). Verify installed version with `blood --version` before assuming APIs.
 - Never invent Blood modules, types, functions, or syntax. Check `blood guide <topic>`, `blood map`, `blood show`, or the local `pkg/` source first.
 - Keep `blooding_core` pure: `caps: []`, zero FFI, zero GPU or OS dependencies. Use `test_caps` only for tests.
 - Isolate optional integrations (such as `blood_iconify_ui`) and platform-specific code in separate workspace packages.
