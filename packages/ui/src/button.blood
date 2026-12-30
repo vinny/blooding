@@ -1,0 +1,54 @@
+namespace blooding.ui
+
+/// Emits a themed push button using `blooding_core` semantic tokens.
+/// When `disabled` is true, renders muted styling and emits no interactive hit target.
+pub fn button<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    theme: blooding.core.Theme,
+    kind: ButtonKind,
+    size: blooding.core.ControlSize,
+    disabled: bool,
+    move msg: Msg,
+) {
+    let base = button_style(theme, kind, size)
+    let st = if disabled {
+        v.style(ui.Style { opacity: 0.45, hover_bg: .None, pressed_bg: .None, ..base })
+    } else {
+        v.style(base)
+    }
+    let h = ui.Sizing.Fixed { pt: size.height_pt(theme.density) }
+    if disabled {
+        v.text(key, label, st)
+    } else {
+        v.button_box(key, label, .Hug, h, st, move msg)
+    }
+}
+
+/// Emits a themed card container with optional `title` and `subtitle` header.
+pub fn card<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    tone: SurfaceTone,
+    title: str,
+    subtitle: str,
+    body: |mut ui.View<Msg>| -> (),
+) {
+    surface(mut v, key, theme, tone, .Lg, .S4, .S3) { mut v =>
+        if !title.is_empty() || !subtitle.is_empty() {
+            v.col("header", ui.Box { h: .Hug, gap: 2.0 }) { mut v =>
+                if !title.is_empty() {
+                    let t_st = v.style(text_style(theme, .H3, .Primary))
+                    v.text("title", title, t_st)
+                }
+                if !subtitle.is_empty() {
+                    let s_st = v.style(text_style(theme, .Caption, .Secondary))
+                    v.text("subtitle", subtitle, s_st)
+                }
+            }
+        }
+        body(mut v)
+    }
+}
