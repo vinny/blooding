@@ -11,6 +11,8 @@ A native-first design system for [Blood](https://github.com/anomalyco/blood).
 
 [![Blood Tests](https://github.com/vinny/blooding/actions/workflows/blood-tests.yml/badge.svg)](https://github.com/vinny/blooding/actions/workflows/blood-tests.yml)
 [![Live Demo](https://img.shields.io/badge/demo-live%20site-F05A67)](https://vinny.github.io/blooding/)
+[![Listed on blood.so](.github/badges/blood-so.svg)](https://blood.so/project/vinny--blooding/?utm_source=github&utm_medium=badge)
+[![BloodPkg](https://bloodpkg.org/badge/vinny/blooding.svg)](https://bloodpkg.org/pkg/vinny/blooding/)
 [![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/vinny1)
 
 [Explore the live demo site](https://vinny.github.io/blooding/)
