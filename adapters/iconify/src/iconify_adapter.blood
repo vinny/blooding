@@ -1,0 +1,83 @@
+namespace blooding.iconify
+
+/// Tokenized icon sizes in logical pixels.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum IconSize {
+    Xs
+    Sm
+    Md
+    Lg
+    Xl
+}
+
+/// Returns the pixel size for an `IconSize` token.
+pub fn IconSize.px(size: IconSize) -> u32 {
+    match size {
+        .Xs => 14
+        .Sm => 16
+        .Md => 20
+        .Lg => 24
+        .Xl => 32
+    }
+}
+
+fn hex_digit(n: u8) -> str {
+    match n & 0x0f {
+        0 => "0"
+        1 => "1"
+        2 => "2"
+        3 => "3"
+        4 => "4"
+        5 => "5"
+        6 => "6"
+        7 => "7"
+        8 => "8"
+        9 => "9"
+        10 => "A"
+        11 => "B"
+        12 => "C"
+        13 => "D"
+        14 => "E"
+        _ => "F"
+    }
+}
+
+/// Formats a `blooding.core.Rgb` color as an uppercase `#RRGGBB` string for `blood_iconify.RenderOptions`.
+pub fn rgb_to_hex_string(c: blooding.core.Rgb) -> str {
+    let out = "#"
+    out.push(hex_digit(c.r >> 4))
+    out.push(hex_digit(c.r))
+    out.push(hex_digit(c.g >> 4))
+    out.push(hex_digit(c.g))
+    out.push(hex_digit(c.b >> 4))
+    out.push(hex_digit(c.b))
+    out
+}
+
+/// Resolved icon request derived from a Blooding theme token.
+/// Hand `id`, `size_px`, and `color_hex` directly to `blood_iconify.RenderOptions`
+/// and `blood_iconify_ui.icon_with` — this adapter never duplicates Iconify parsing or caching.
+@derive(std.Eq, std.Show)
+pub struct ThemedIconSpec {
+    id: str
+    size_px: u32
+    color_hex: str
+}
+
+/// Builds a `ThemedIconSpec` using the theme's primary text color.
+pub fn icon_primary(id: str, size: IconSize, theme: blooding.core.Theme) -> ThemedIconSpec {
+    ThemedIconSpec {
+        id: id.clone()
+        size_px: size.px()
+        color_hex: rgb_to_hex_string(theme.colors.text_primary)
+    }
+}
+
+/// Builds a `ThemedIconSpec` using an explicit `blooding.core.Rgb` token.
+pub fn icon_colored(id: str, size: IconSize, color: blooding.core.Rgb) -> ThemedIconSpec {
+    ThemedIconSpec {
+        id: id.clone()
+        size_px: size.px()
+        color_hex: rgb_to_hex_string(color)
+    }
+}
