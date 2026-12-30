@@ -1,0 +1,77 @@
+namespace blooding.ui
+
+/// Semantic feedback tones shared by badges and alerts.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum FeedbackTone {
+    Brand
+    Accent
+    Success
+    Warn
+    Danger
+}
+
+fn feedback_color(theme: blooding.core.Theme, tone: FeedbackTone) -> ui.Color {
+    let c = theme.colors
+    match tone {
+        .Brand => to_ui_color(c.brand)
+        .Accent => to_ui_color(c.accent)
+        .Success => to_ui_color(c.success)
+        .Warn => to_ui_color(c.warn)
+        .Danger => to_ui_color(c.danger)
+    }
+}
+
+/// Emits a compact pill badge tinted with a semantic feedback tone.
+pub fn badge<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    tone: FeedbackTone,
+    label: str,
+) {
+    let fg = feedback_color(theme, tone)
+    let surface_bg = to_ui_color(theme.colors.surface)
+    let bg = ui.Color.mix_srgb(surface_bg, fg, 0.14)
+    let st = v.style(
+        ui.Style.plain()
+            .with_bg(bg)
+            .with_border(blooding.core.BorderWidth.Hairline.pt(), fg.with_alpha(0.45))
+            .with_radius(blooding.core.Radius.Pill.pt())
+            .with_corners(.Rounded)
+            .with_pad(ui.Insets.xy(8.0, 2.0))
+            .with_font(to_ui_font(.Caption))
+            .with_color(fg),
+    )
+    v.text(key, label, st)
+}
+
+/// Emits a themed alert box with a semantic left accent border, title, and message.
+pub fn alert<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    tone: FeedbackTone,
+    title: str,
+    message: str,
+) {
+    let fg = feedback_color(theme, tone)
+    let bg = ui.Color.mix_srgb(to_ui_color(theme.colors.surface), fg, 0.10)
+    let st = v.style(
+        ui.Style.plain()
+            .with_bg(bg)
+            .with_border(blooding.core.BorderWidth.Thin.pt(), fg.with_alpha(0.55))
+            .with_radius(blooding.core.Radius.Md.pt())
+            .with_corners(.Rounded)
+            .with_pad_all(theme.space(.S3)),
+    )
+    v.col(key, ui.Box { h: .Hug, gap: 4.0, style: st }) { mut v =>
+        if !title.is_empty() {
+            let t_st = v.style(ui.Style.plain().with_font(to_ui_font(.Label)).with_color(fg))
+            v.text("title", title, t_st)
+        }
+        if !message.is_empty() {
+            let m_st = v.style(text_style(theme, .Body, .Primary))
+            v.text("message", message, m_st)
+        }
+    }
+}
