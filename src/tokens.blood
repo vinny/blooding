@@ -1,0 +1,270 @@
+namespace blooding.core
+
+// ---------------------------------------------------------------------------
+// Primitive brand palette (Blooding Brand Book v1.0)
+// ---------------------------------------------------------------------------
+
+pub const BRAND_CORAL: u32 = 0xF05A67
+pub const CORAL_ACTION: u32 = 0xB83248
+pub const CORAL_ACTION_DARK: u32 = 0xF47782
+pub const OBSIDIAN: u32 = 0x151820
+pub const DARK_SURFACE: u32 = 0x1D222D
+pub const DARK_SURFACE_SUBTLE: u32 = 0x282F3D
+pub const DARK_BORDER: u32 = 0x394253
+pub const DARK_TEXT: u32 = 0xF4F6FA
+pub const DARK_TEXT_SECONDARY: u32 = 0xB4BBC8
+pub const CLOUD: u32 = 0xE7EAF0
+pub const LIGHT_BG: u32 = 0xF7F8FB
+pub const LIGHT_SURFACE: u32 = 0xFFFFFF
+pub const LIGHT_BORDER: u32 = 0xD7DCE6
+pub const LIGHT_TEXT: u32 = 0x20242D
+pub const LIGHT_TEXT_SECONDARY: u32 = 0x596273
+pub const IRIS: u32 = 0x7887F5
+pub const IRIS_DARK: u32 = 0x929EFF
+pub const MINT: u32 = 0x40BFA5
+pub const MINT_LIGHT: u32 = 0x168A78
+pub const SLATE: u32 = 0x78808F
+pub const WARN_LIGHT: u32 = 0xA16207
+pub const WARN_DARK: u32 = 0xF2B84B
+pub const DANGER_LIGHT: u32 = 0xB42318
+pub const DANGER_DARK: u32 = 0xF97066
+
+// ---------------------------------------------------------------------------
+// Scales: spacing, radius, sizing, elevation, motion, layers
+// ---------------------------------------------------------------------------
+
+/// Density presets control spacing and control height multipliers.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Density {
+    Compact
+    Standard
+    Comfortable
+}
+
+/// Returns the spacing/sizing multiplier for a density preset.
+pub fn Density.scale(d: Density) -> f32 {
+    match d {
+        .Compact => 0.85
+        .Standard => 1.0
+        .Comfortable => 1.15
+    }
+}
+
+/// Spacing scale in logical points (`pt`), indexed by step.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Space {
+    S0
+    S1
+    S2
+    S3
+    S4
+    S6
+    S8
+    S12
+    S16
+}
+
+/// Base spacing value in points before density scaling.
+pub fn Space.pt(s: Space) -> f32 {
+    match s {
+        .S0 => 0.0
+        .S1 => 4.0
+        .S2 => 8.0
+        .S3 => 12.0
+        .S4 => 16.0
+        .S6 => 24.0
+        .S8 => 32.0
+        .S12 => 48.0
+        .S16 => 64.0
+    }
+}
+
+/// Resolves a spacing token adjusted for the active density.
+pub fn Space.scaled(s: Space, d: Density) -> f32 {
+    s.pt() * d.scale()
+}
+
+/// Corner radius tokens in logical points.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Radius {
+    None
+    Sm
+    Md
+    Lg
+    Xl
+    Pill
+}
+
+pub fn Radius.pt(r: Radius) -> f32 {
+    match r {
+        .None => 0.0
+        .Sm => 4.0
+        .Md => 8.0
+        .Lg => 12.0
+        .Xl => 16.0
+        .Pill => 999.0
+    }
+}
+
+/// Elevation levels for surfaces and overlays.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Elevation {
+    Flat
+    Subtle
+    Raised
+    Floating
+    Modal
+}
+
+pub fn Elevation.level(e: Elevation) -> u8 {
+    match e {
+        .Flat => 0
+        .Subtle => 1
+        .Raised => 2
+        .Floating => 3
+        .Modal => 4
+    }
+}
+
+/// Z-layer ordering tokens for stacking contexts.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Layer {
+    Base
+    Sticky
+    Dropdown
+    Dialog
+    Tooltip
+}
+
+pub fn Layer.order(l: Layer) -> u8 {
+    match l {
+        .Base => 0
+        .Sticky => 10
+        .Dropdown => 20
+        .Dialog => 30
+        .Tooltip => 40
+    }
+}
+
+/// Border width tokens in logical points.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum BorderWidth {
+    None
+    Hairline
+    Thin
+    Strong
+}
+
+pub fn BorderWidth.pt(w: BorderWidth) -> f32 {
+    match w {
+        .None => 0.0
+        .Hairline => 0.5
+        .Thin => 1.0
+        .Strong => 2.0
+    }
+}
+
+/// Responsive viewport size classes.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum Breakpoint {
+    Compact
+    Medium
+    Expanded
+    Wide
+}
+
+/// Classifies a logical viewport width in points into a breakpoint.
+pub fn Breakpoint.from_width(width_pt: f32) -> Breakpoint {
+    if width_pt < 600.0 {
+        .Compact
+    } else if width_pt < 840.0 {
+        .Medium
+    } else if width_pt < 1200.0 {
+        .Expanded
+    } else {
+        .Wide
+    }
+}
+
+/// Motion duration tokens in milliseconds (Brand Book v1.0 initial guidance).
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum MotionDuration {
+    Instant
+    Micro
+    Component
+    Surface
+}
+
+/// Returns the duration in milliseconds, honoring `reduced_motion`.
+pub fn MotionDuration.ms(m: MotionDuration, reduced_motion: bool) -> u32 {
+    if reduced_motion {
+        return 0
+    }
+    match m {
+        .Instant => 0
+        .Micro => 140
+        .Component => 200
+        .Surface => 260
+    }
+}
+
+/// Typography roles mapped to recommended families (with platform fallbacks).
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum TypeRole {
+    Display
+    H1
+    H2
+    H3
+    Body
+    Label
+    Caption
+    Code
+}
+
+/// Resolved typography metrics in logical points.
+@derive(Copy, std.Show)
+pub struct TypeStyle {
+    size_pt: f32
+    line_height_pt: f32
+    weight: u16
+    monospace: bool
+}
+
+pub fn TypeRole.style(role: TypeRole) -> TypeStyle {
+    match role {
+        .Display => TypeStyle { size_pt: 40.0, line_height_pt: 48.0, weight: 700, monospace: false }
+        .H1 => TypeStyle { size_pt: 28.0, line_height_pt: 36.0, weight: 600, monospace: false }
+        .H2 => TypeStyle { size_pt: 22.0, line_height_pt: 28.0, weight: 600, monospace: false }
+        .H3 => TypeStyle { size_pt: 18.0, line_height_pt: 24.0, weight: 600, monospace: false }
+        .Body => TypeStyle { size_pt: 15.0, line_height_pt: 22.0, weight: 400, monospace: false }
+        .Label => TypeStyle { size_pt: 13.0, line_height_pt: 18.0, weight: 500, monospace: false }
+        .Caption => TypeStyle { size_pt: 12.0, line_height_pt: 16.0, weight: 400, monospace: false }
+        .Code => TypeStyle { size_pt: 13.0, line_height_pt: 20.0, weight: 400, monospace: true }
+    }
+}
+
+/// Recommended font family name for a typography role.
+pub fn TypeRole.family(role: TypeRole) -> str {
+    match role {
+        .Display | .H1 => "Sora"
+        .H2 | .H3 | .Body | .Label | .Caption => "Inter"
+        .Code => "JetBrains Mono"
+    }
+}
+
+/// Control height tokens in logical points.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum ControlSize {
+    Sm
+    Md
+    Lg
+}
+
+pub fn ControlSize.height_pt(size: ControlSize, d: Density) -> f32 {
+    let base = match size {
+        .Sm => 32.0
+        .Md => 40.0
+        .Lg => 48.0
+    }
+    base * d.scale()
+}
