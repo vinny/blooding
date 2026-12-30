@@ -14,3 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/platform-support.md` capability matrix grounded in Blood `0.0.26` `pkg/ui`.
 - `docs/architecture.md` layered architecture built over `pkg/ui`, `pkg/ui/tokens`, `pkg/color`, and `pkg/motion`.
 - `docs/decisions/0001-layer-on-blood-pkg-ui.md` recording the decision to layer on Blood's native `pkg/ui`.
+- Pure `blooding_core` package (`caps: []`, zero FFI) with `package.blood` and `workspace.blood`.
+- Color helpers (`Rgb`, `Rgba`, `LinearRgba`), sRGB-to-linear conversion, luminance, and WCAG 2.1 contrast ratio math.
+- Primitive brand palette and scales (density, spacing, radius, elevation, layer, border width, breakpoints, motion durations, typography roles, control sizing).
+- Semantic theme model with built-in `Blooding Light`, `Blooding Dark`, and `Blooding High Contrast` themes plus override helpers.
+- Theme contrast audit diagnostics (`Theme.audit_contrast`) and unit tests.
