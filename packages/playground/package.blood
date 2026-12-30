@@ -1,0 +1,24 @@
+/// Interactive Blooding Playground MVP: component catalog, live theme and density
+/// switching, reduced-motion toggle, and contrast audit inspector.
+Package {
+    name: "blooding_playground"
+    version: "0.1.0"
+    entry: "blooding.playground.main"
+    caps: []
+    deps: [
+        Dep {
+            name: "blooding_core"
+            source: .Path { path: "../.." }
+        },
+        Dep {
+            name: "blooding_ui"
+            source: .Path { path: "../ui" }
+        },
+        Dep {
+            name: "ui"
+            source: .Blood
+            allow_ffi: true
+            allow_callbacks: ["blood_ui_live_relayout_cb"]
+        },
+    ]
+}
