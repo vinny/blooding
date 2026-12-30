@@ -1,0 +1,13 @@
+/// Optional Blooding adapter defining themed icon specs and token-to-hex conversion
+/// for `blood-iconify` (`blood_iconify` / `blood_iconify_ui`), without duplicating parsing or caching.
+Package {
+    name: "blooding_iconify"
+    version: "0.1.0"
+    caps: []
+    deps: [
+        Dep {
+            name: "blooding_core"
+            source: .Path { path: "../.." }
+        },
+    ]
+}
