@@ -25,3 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Headless UI rendering tests using `ui.Scene`, `ui.FakeShell`, and `ui.OutlineText`.
 - Essential themed components in `blooding_ui`: `button`, `card`, `badge`, `alert`, `checkbox`, `switch`, and `text_field` (with `TextFieldProps`).
 - Headless interaction tests verifying `button`, `checkbox`, and `switch` activation via `ui.Scene.input_with`.
+- `blooding_playground` workspace package (`packages/playground`) with live theme/density switching, reduced-motion toggle, WCAG contrast audit inspector, component catalog, and headless tests.
+- Optional `blooding_iconify` adapter (`adapters/iconify`) providing tokenized `IconSize`, `rgb_to_hex_string`, and `ThemedIconSpec` for `blood-iconify` without duplicating parsing or caching.
+- *Organic Flow* SVG brand assets in `logo/` (symbol, monochrome, reversed, horizontal wordmark).
+- GitHub Actions CI workflow (`.github/workflows/blood-tests.yml`) and updated `README.md` with logo header and CI badge.
