@@ -1,0 +1,142 @@
+namespace blooding.core
+
+/// Supported theme contrast/brightness modes.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum ThemeMode {
+    Light
+    Dark
+    HighContrast
+}
+
+/// Semantic color palette consumed by components.
+/// Components reference these roles instead of raw brand hex constants.
+@derive(Copy, std.Eq, std.Show)
+pub struct SemanticColors {
+    background: Rgb
+    surface: Rgb
+    surface_subtle: Rgb
+    text_primary: Rgb
+    text_secondary: Rgb
+    border: Rgb
+    brand: Rgb
+    action: Rgb
+    on_action: Rgb
+    accent: Rgb
+    focus: Rgb
+    success: Rgb
+    warn: Rgb
+    danger: Rgb
+}
+
+/// A resolved theme snapshot passed through a Blooding UI tree.
+@derive(std.Show)
+pub struct Theme {
+    name: str
+    mode: ThemeMode
+    colors: SemanticColors
+    density: Density = .Standard
+    reduced_motion: bool = false
+}
+
+/// Default Light theme from the Blooding Brand Book v1.0.
+pub fn Theme.blooding_light() -> Theme {
+    Theme {
+        name: "Blooding Light"
+        mode: .Light
+        colors: SemanticColors {
+            background: Rgb.from_hex(LIGHT_BG)
+            surface: Rgb.from_hex(LIGHT_SURFACE)
+            surface_subtle: Rgb.from_hex(CLOUD)
+            text_primary: Rgb.from_hex(LIGHT_TEXT)
+            text_secondary: Rgb.from_hex(LIGHT_TEXT_SECONDARY)
+            border: Rgb.from_hex(LIGHT_BORDER)
+            brand: Rgb.from_hex(BRAND_CORAL)
+            action: Rgb.from_hex(CORAL_ACTION)
+            on_action: Rgb.from_hex(LIGHT_SURFACE)
+            accent: Rgb.from_hex(IRIS)
+            focus: Rgb.from_hex(IRIS)
+            success: Rgb.from_hex(MINT_LIGHT)
+            warn: Rgb.from_hex(WARN_LIGHT)
+            danger: Rgb.from_hex(DANGER_LIGHT)
+        }
+    }
+}
+
+/// Default Dark theme from the Blooding Brand Book v1.0.
+pub fn Theme.blooding_dark() -> Theme {
+    Theme {
+        name: "Blooding Dark"
+        mode: .Dark
+        colors: SemanticColors {
+            background: Rgb.from_hex(OBSIDIAN)
+            surface: Rgb.from_hex(DARK_SURFACE)
+            surface_subtle: Rgb.from_hex(DARK_SURFACE_SUBTLE)
+            text_primary: Rgb.from_hex(DARK_TEXT)
+            text_secondary: Rgb.from_hex(DARK_TEXT_SECONDARY)
+            border: Rgb.from_hex(DARK_BORDER)
+            brand: Rgb.from_hex(BRAND_CORAL)
+            action: Rgb.from_hex(CORAL_ACTION_DARK)
+            on_action: Rgb.from_hex(OBSIDIAN)
+            accent: Rgb.from_hex(IRIS_DARK)
+            focus: Rgb.from_hex(IRIS_DARK)
+            success: Rgb.from_hex(MINT)
+            warn: Rgb.from_hex(WARN_DARK)
+            danger: Rgb.from_hex(DANGER_DARK)
+        }
+    }
+}
+
+/// High-contrast accessibility theme derived from crisp foreground/background pairs.
+pub fn Theme.blooding_high_contrast() -> Theme {
+    Theme {
+        name: "Blooding High Contrast"
+        mode: .HighContrast
+        colors: SemanticColors {
+            background: Rgb.from_hex(0x000000)
+            surface: Rgb.from_hex(0x0A0A0A)
+            surface_subtle: Rgb.from_hex(0x1A1A1A)
+            text_primary: Rgb.from_hex(0xFFFFFF)
+            text_secondary: Rgb.from_hex(0xE5E7EB)
+            border: Rgb.from_hex(0xFFFFFF)
+            brand: Rgb.from_hex(0xFF8A95)
+            action: Rgb.from_hex(0xFF8A95)
+            on_action: Rgb.from_hex(0x000000)
+            accent: Rgb.from_hex(0xB4BEFF)
+            focus: Rgb.from_hex(0xFFFF00)
+            success: Rgb.from_hex(0x6EE7B7)
+            warn: Rgb.from_hex(0xFDE047)
+            danger: Rgb.from_hex(0xFCA5A5)
+        }
+    }
+}
+
+/// Returns a copy of this theme with a different density preset.
+pub fn Theme.with_density(move t: Theme, density: Density) -> Theme {
+    Theme { density, ..t }
+}
+
+/// Returns a copy of this theme with `reduced_motion` updated.
+pub fn Theme.with_reduced_motion(move t: Theme, reduced_motion: bool) -> Theme {
+    Theme { reduced_motion, ..t }
+}
+
+/// Returns a copy of this theme with an overridden accent and focus color.
+pub fn Theme.with_accent(move t: Theme, accent: Rgb) -> Theme {
+    let colors = SemanticColors { accent, focus: accent, ..t.colors }
+    Theme { colors, ..t }
+}
+
+/// Returns a copy of this theme with an overridden semantic color palette.
+pub fn Theme.with_colors(move t: Theme, colors: SemanticColors) -> Theme {
+    Theme { colors, ..t }
+}
+
+/// Resolves a spacing token using this theme's density.
+pub fn Theme.space(t: Theme, s: Space) -> f32 {
+    s.scaled(t.density)
+}
+
+/// Resolves a motion duration in milliseconds using this theme's motion preference.
+pub fn Theme.duration_ms(t: Theme, m: MotionDuration) -> u32 {
+    m.ms(t.reduced_motion)
+}
