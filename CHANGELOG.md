@@ -19,3 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Primitive brand palette and scales (density, spacing, radius, elevation, layer, border width, breakpoints, motion durations, typography roles, control sizing).
 - Semantic theme model with built-in `Blooding Light`, `Blooding Dark`, and `Blooding High Contrast` themes plus override helpers.
 - Theme contrast audit diagnostics (`Theme.audit_contrast`) and unit tests.
+- `blooding_ui` workspace package (`packages/ui`) bridging `blooding_core` tokens and themes onto Blood's native `pkg/ui`.
+- Color, typography, insets, and box bridge helpers in `packages/ui/src/bridge.blood`.
+- Semantic `surface`, `heading`, `body_text`, `caption`, `divider`, `surface_style`, `text_style`, and `button_style` helpers in `packages/ui/src/surface.blood`.
+- Headless UI rendering tests using `ui.Scene`, `ui.FakeShell`, and `ui.OutlineText`.
