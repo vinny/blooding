@@ -1,0 +1,58 @@
+namespace blooding.ui
+
+/// Converts a pure `blooding.core.Rgb` token into an opaque Blood `ui.Color`.
+pub fn to_ui_color(c: blooding.core.Rgb) -> ui.Color {
+    ui.Color.from_rgb(c.to_hex(), 1.0)
+}
+
+/// Converts a pure `blooding.core.Rgba` token into a Blood `ui.Color`.
+pub fn rgba_to_ui_color(c: blooding.core.Rgba) -> ui.Color {
+    ui.Color.from_rgb(c.rgb().to_hex(), c.a.to_f32() / 255.0)
+}
+
+/// Maps a Blooding typography role to a Blood `ui.Font` preset.
+pub fn to_ui_font(role: blooding.core.TypeRole) -> ui.Font {
+    let st = role.style()
+    let face = if st.weight >= 700 {
+        ui.FACE_BOLD
+    } else if st.weight >= 600 {
+        ui.FACE_SEMIBOLD
+    } else if st.weight >= 500 {
+        ui.FACE_MEDIUM
+    } else {
+        ui.FACE_REGULAR
+    }
+    ui.Font {
+        line_height: st.line_height_pt
+        ..ui.Font.sized(st.size_pt, face)
+    }
+}
+
+/// Converts a spacing token into uniform `ui.Insets` scaled for `density`.
+pub fn to_ui_insets(pad: blooding.core.Space, density: blooding.core.Density) -> ui.Insets {
+    ui.Insets.all(pad.scaled(density))
+}
+
+/// Converts horizontal and vertical spacing tokens into `ui.Insets` scaled for `density`.
+pub fn to_ui_insets_xy(
+    x: blooding.core.Space,
+    y: blooding.core.Space,
+    density: blooding.core.Density,
+) -> ui.Insets {
+    ui.Insets.xy(x.scaled(density), y.scaled(density))
+}
+
+/// Builds a density-aware `ui.Box` using Blooding spacing tokens.
+pub fn box_with_tokens(
+    theme: blooding.core.Theme,
+    gap: blooding.core.Space,
+    pad: blooding.core.Space,
+    style: ui.StyleId,
+) -> ui.Box {
+    ui.Box {
+        h: .Hug
+        gap: theme.space(gap)
+        pad: to_ui_insets(pad, theme.density)
+        style
+    }
+}
