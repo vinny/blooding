@@ -1,8 +1,8 @@
 # Platform Support & Capability Matrix
 
-This matrix reflects the **real capabilities shipped in Blood `0.0.27`** (`pkg/ui` and sibling packages), verified directly against the local toolchain. No backend is marked as supported by Blooding until it has been built and tested with Blooding components.
+This matrix reflects the **real capabilities shipped in Blood `0.0.28`** (`pkg/ui` and sibling packages), verified directly against the local toolchain. No backend is marked as supported by Blooding until it has been built and tested with Blooding components.
 
-## Underlying Blood `0.0.27` Backends
+## Underlying Blood `0.0.28` Backends
 
 | Target | Blood Package | Native Rendering & Host | Text & Shaping | Accessibility | Current Blood Limits |
 |---|---|---|---|---|---|
@@ -25,4 +25,4 @@ This matrix reflects the **real capabilities shipped in Blood `0.0.27`** (`pkg/u
 
 ## Blooding Verification Status
 
-Tested against Blood `0.0.27` in headless unit-test mode (`ui.Scene`, `ui.FakeShell`, `ui.OutlineText`) and verified on Windows headless GPU rendering (`blood build packages/playground` + `--headless-render`, D3D12 + DirectWrite). Additional platform targets will be recorded here as they are verified.
+Tested against Blood `0.0.28` in headless unit-test mode (`ui.Scene`, `ui.FakeShell`, `ui.OutlineText`) and verified on Windows headless GPU rendering (`blood build packages/playground` + `--headless-render`, D3D12 + DirectWrite). Additional platform targets will be recorded here as they are verified.
