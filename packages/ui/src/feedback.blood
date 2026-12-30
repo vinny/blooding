@@ -31,18 +31,19 @@ pub fn badge<Msg>(
 ) {
     let fg = feedback_color(theme, tone)
     let surface_bg = to_ui_color(theme.colors.surface)
-    let bg = ui.Color.mix_srgb(surface_bg, fg, 0.14)
-    let st = v.style(
+    let bg = ui.Color.mix_srgb(surface_bg, fg, 0.16)
+    let box_st = v.style(
         ui.Style.plain()
             .with_bg(bg)
-            .with_border(blooding.core.BorderWidth.Hairline.pt(), fg.with_alpha(0.45))
+            .with_border(blooding.core.BorderWidth.Hairline.pt(), fg.with_alpha(0.50))
             .with_radius(blooding.core.Radius.Pill.pt())
-            .with_corners(.Rounded)
-            .with_pad(ui.Insets.xy(8.0, 2.0))
-            .with_font(to_ui_font(.Caption))
-            .with_color(fg),
+            .with_corners(.Capsule)
+            .with_pad(ui.Insets.xy(9.0, 3.0)),
     )
-    v.text(key, label, st)
+    let txt_st = v.style(ui.Style.plain().with_font(to_ui_font(.Caption)).with_color(fg))
+    v.row(key, ui.Box { w: .Hug, h: .Hug, align: .Center, justify: .Center, style: box_st }) { mut v =>
+        v.text("label", label, txt_st)
+    }
 }
 
 /// Emits a themed alert box with a semantic left accent border, title, and message.
