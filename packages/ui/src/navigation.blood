@@ -1,0 +1,162 @@
+namespace blooding.ui
+
+/// Emits a horizontal row of buttons grouped cleanly with consistent spacing.
+pub fn button_group<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    body: |mut ui.View<Msg>| -> (),
+) {
+    v.row(key, ui.Box { h: .Hug, align: .Center, gap: theme.space(.S1) }) { mut v =>
+        body(mut v)
+    }
+}
+
+/// Emits a single segmented control item inside a `segmented_control` row.
+pub fn segment_item<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    selected: bool,
+    theme: blooding.core.Theme,
+    move msg: Msg,
+) {
+    let c = theme.colors
+    let bg = if selected { to_ui_color(c.surface) } else { ui.Color.clear() }
+    let fg = if selected { to_ui_color(c.text_primary) } else { to_ui_color(c.text_secondary) }
+    let st = v.style(
+        ui.Style.plain()
+            .with_bg(bg)
+            .with_radius(blooding.core.Radius.Sm.pt())
+            .with_corners(.Rounded)
+            .with_pad(ui.Insets.xy(12.0, 6.0))
+            .with_font(to_ui_font(.Label))
+            .with_color(fg),
+    )
+    v.button_box(key, label, .Hug, .Fixed { pt: 30.0 }, st, move msg)
+}
+
+/// Emits a pill-framed segmented control bar.
+pub fn segmented_control<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    body: |mut ui.View<Msg>| -> (),
+) {
+    let c = theme.colors
+    let st = v.style(
+        ui.Style.plain()
+            .with_bg(to_ui_color(c.surface_subtle))
+            .with_border(blooding.core.BorderWidth.Hairline.pt(), to_ui_color(c.border))
+            .with_radius(blooding.core.Radius.Md.pt())
+            .with_corners(.Rounded)
+            .with_pad_all(3.0),
+    )
+    v.row(key, ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 2.0, style: st }) { mut v =>
+        body(mut v)
+    }
+}
+
+/// Emits a single tab item with a bottom accent indicator when `selected`.
+pub fn tab_item<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    selected: bool,
+    theme: blooding.core.Theme,
+    move msg: Msg,
+) {
+    let c = theme.colors
+    let fg = if selected { to_ui_color(c.action) } else { to_ui_color(c.text_secondary) }
+    let bar_bg = if selected { to_ui_color(c.action) } else { ui.Color.clear() }
+    v.col(key, ui.Box { w: .Hug, h: .Hug, gap: 0.0 }) { mut v =>
+        let st = v.style(
+            ui.Style.plain()
+                .with_bg(ui.Color.clear())
+                .with_hover_bg(ui.Color.over_srgb(to_ui_color(c.surface), to_ui_color(c.text_primary), 0.06))
+                .with_pad(ui.Insets.xy(12.0, 8.0))
+                .with_radius(blooding.core.Radius.Sm.pt())
+                .with_corners(.Rounded)
+                .with_font(to_ui_font(.Label))
+                .with_color(fg),
+        )
+        v.button_box("btn", label, .Hug, .Fixed { pt: 34.0 }, st, move msg)
+        let bar_st = v.style(ui.Style.plain().with_bg(bar_bg).with_corners(.Sharp))
+        v.rect("indicator", ui.Box { w: .Fill, h: .Fixed { pt: 2.0 }, style: bar_st })
+    }
+}
+
+/// Emits a horizontal tab bar container with a bottom hairline border.
+pub fn tabs<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    body: |mut ui.View<Msg>| -> (),
+) {
+    v.col(key, ui.Box { h: .Hug, gap: 0.0 }) { mut v =>
+        v.row("strip", ui.Box { h: .Hug, align: .Center, gap: 2.0 }) { mut v =>
+            body(mut v)
+        }
+        divider(mut v, "rule", theme)
+    }
+}
+
+/// Emits a compact list row with a primary label, optional subtitle, and clickable action.
+pub fn list_item<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    subtitle: str,
+    selected: bool,
+    theme: blooding.core.Theme,
+    move msg: Msg,
+) {
+    let c = theme.colors
+    let bg = if selected {
+        ui.Color.mix_srgb(to_ui_color(c.surface), to_ui_color(c.action), 0.14)
+    } else {
+        ui.Color.clear()
+    }
+    let st = v.style(
+        ui.Style.plain()
+            .with_bg(bg)
+            .with_hover_bg(ui.Color.over_srgb(to_ui_color(c.surface), to_ui_color(c.text_primary), 0.06))
+            .with_radius(blooding.core.Radius.Md.pt())
+            .with_corners(.Rounded)
+            .with_pad(ui.Insets.xy(10.0, 7.0)),
+    )
+    v.col(key, ui.Box { h: .Hug, gap: 1.0, style: st }) { mut v =>
+        v.on_click(move msg)
+        let title_tone = if selected { TextTone.Primary } else { TextTone.Secondary }
+        let t_st = v.style(text_style(theme, .Label, title_tone))
+        v.text("title", title, t_st)
+        if !subtitle.is_empty() {
+            let s_st = v.style(text_style(theme, .Caption, .Secondary))
+            v.text("subtitle", subtitle, s_st)
+        }
+    }
+}
+
+/// Emits a breadcrumb trail separated by `/`.
+pub fn breadcrumbs<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    theme: blooding.core.Theme,
+    items: [str],
+) {
+    let sep_st = v.style(text_style(theme, .Caption, .Secondary))
+    v.row(key, ui.Box { h: .Hug, align: .Center, gap: 6.0 }) { mut v =>
+        let count = items.len()
+        for i in 0..count {
+            let is_last = i + 1 == count
+            let tone = if is_last { TextTone.Primary } else { TextTone.Secondary }
+            let st = v.style(text_style(theme, .Caption, tone))
+            v.row_ix(i, ui.Box { w: .Hug, h: .Hug, align: .Center, gap: 6.0 }) { mut v =>
+                v.text("crumb", items[i], st)
+                if !is_last {
+                    v.text("sep", "/", sep_st)
+                }
+            }
+        }
+    }
+}
