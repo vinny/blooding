@@ -38,6 +38,38 @@ fn check_pair(mut out: Vec<Diagnostic>, code: str, fg: Rgb, bg: Rgb, min_ratio: 
     }
 }
 
+/// Detailed WCAG 2.1 contrast measurement for one foreground/background pair.
+@derive(std.Show)
+pub struct ContrastEntry {
+    label: str
+    ratio: f32
+    min_ratio: f32
+    passed: bool
+}
+
+fn measure_pair(mut out: Vec<ContrastEntry>, label: str, fg: Rgb, bg: Rgb, min_ratio: f32) {
+    let ratio = contrast_ratio(fg, bg)
+    out.push(ContrastEntry {
+        label: label.clone()
+        ratio
+        min_ratio
+        passed: ratio >= min_ratio
+    })
+}
+
+/// Returns detailed contrast measurements for all core semantic pairs in `t`.
+pub fn Theme.contrast_report(t: Theme) -> Vec<ContrastEntry> {
+    let out: Vec<ContrastEntry> = []
+    let c = t.colors
+    measure_pair(mut out, "text_primary / background", c.text_primary, c.background, WCAG_AA_TEXT)
+    measure_pair(mut out, "text_primary / surface", c.text_primary, c.surface, WCAG_AA_TEXT)
+    measure_pair(mut out, "text_secondary / background", c.text_secondary, c.background, WCAG_AA_TEXT)
+    measure_pair(mut out, "text_secondary / surface", c.text_secondary, c.surface, WCAG_AA_TEXT)
+    measure_pair(mut out, "on_action / action", c.on_action, c.action, WCAG_AA_TEXT)
+    measure_pair(mut out, "focus / background", c.focus, c.background, WCAG_AA_UI)
+    out
+}
+
 /// Checks core semantic foreground/background pairs against WCAG AA thresholds.
 /// An empty vector means all checked pairs pass.
 pub fn Theme.audit_contrast(t: Theme) -> Vec<Diagnostic> {
