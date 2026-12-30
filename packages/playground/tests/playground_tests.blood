@@ -41,3 +41,20 @@ test "playground navigates sections and updates theme, density, and accent" {
     w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_feedback") }, blooding.playground.draw_playground, blooding.playground.on_playground)
     assert s.section == .Feedback
 }
+
+test "playground overview tabs switch segment index" {
+    let s = blooding.playground.PlaygroundState {}
+    let w = ui.Scene.open<blooding.playground.PlaygroundMsg>(512, 1080.0, 720.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, blooding.playground.draw_playground)
+
+    let tabs = ui.key("root").child("main").child("overview_tabs").child("strip")
+    w.input_with(mut s, .Activate { id: tabs.child("t1").child("btn") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.segment == 1
+
+    w.input_with(mut s, .Activate { id: tabs.child("t2").child("btn") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.segment == 2
+
+    w.input_with(mut s, .Activate { id: tabs.child("t0").child("btn") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.segment == 0
+}
