@@ -1,0 +1,33 @@
+namespace blooding.playground.tests
+
+test "playground resolves Light, Dark, and HighContrast themes with passing contrast" {
+    let s_dark = blooding.playground.PlaygroundState { mode: .Dark }
+    let s_light = blooding.playground.PlaygroundState { mode: .Light }
+    let s_hc = blooding.playground.PlaygroundState { mode: .HighContrast }
+
+    assert blooding.playground.resolve_theme(s_dark).audit_contrast().len() == 0
+    assert blooding.playground.resolve_theme(s_light).audit_contrast().len() == 0
+    assert blooding.playground.resolve_theme(s_hc).audit_contrast().len() == 0
+}
+
+test "playground switches theme, density, motion, and counter interactively" {
+    let s = blooding.playground.PlaygroundState {}
+    let w = ui.Scene.open<blooding.playground.PlaygroundMsg>(256, 640.0, 720.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, blooding.playground.draw_playground)
+
+    let theme_card = ui.key("root").child("theme_card")
+    let catalog_card = ui.key("root").child("catalog_card")
+
+    w.input_with(mut s, .Activate { id: theme_card.child("modes").child("light") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.mode == .Light
+
+    w.input_with(mut s, .Activate { id: theme_card.child("densities").child("compact") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.density == .Compact
+
+    w.input_with(mut s, .Activate { id: theme_card.child("reduced_motion").child("action") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.reduced_motion == true
+
+    w.input_with(mut s, .Activate { id: catalog_card.child("actions").child("primary") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    assert s.counter == 1
+}
