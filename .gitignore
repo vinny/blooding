@@ -5,10 +5,17 @@ dist/
 *.exe
 *.pdb
 *.so
+*.dylib
 *.a
 *.dll
+*.lib
+*.exp
+*.ilk
+*.wasm
 *.obj
 *.o
+*.profraw
+*.profdata
 *.log
 .DS_Store
 Thumbs.db
