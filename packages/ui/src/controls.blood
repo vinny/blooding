@@ -51,7 +51,7 @@ pub fn checkbox<Msg>(
                 border: if active { .None } else { .Some(border_col) }
                 focus_for: action_id
             })
-            v.stack("box", ui.Box { style: box_st, w: .Fixed { pt: box_size }, h: .Fixed { pt: box_size } }) { mut v =>
+            v.row("box", ui.Box { style: box_st, w: .Fixed { pt: box_size }, h: .Fixed { pt: box_size }, align: .Center, justify: .Center }) { mut v =>
                 let mark_st = v.style(ui.Style {
                     opacity: if checked { 1.0 } else { 0.0 }
                     color: .Some(mark_col)
@@ -112,16 +112,20 @@ pub fn switch<Msg>(
                 pad: ui.Insets.xy(3.0, 3.0)
                 focus_for: action_id
             })
-            let justify = if checked { ui.Justify.End } else { ui.Justify.Start }
             v.row("track", ui.Box {
                 w: .Fixed { pt: track_w }
                 h: .Fixed { pt: track_h }
                 align: .Center
-                justify
                 style: track_st
             }) { mut v =>
+                if checked {
+                    v.space()
+                }
                 let thumb_st = v.style(ui.Style { corners: .Capsule, bg: .Some(thumb_bg) })
                 v.rect("thumb", ui.Box { w: .Fixed { pt: thumb_d }, h: .Fixed { pt: thumb_d }, style: thumb_st })
+                if !checked {
+                    v.space()
+                }
             }
         }
     }
