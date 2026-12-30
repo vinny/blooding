@@ -39,4 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Updated brand SVGs in `logo/` to the approved Kinetic Italic Drip `B` symbol.
+
+### Added
+- Self-contained GitHub Pages demo site (`site/index.html`, `site/assets/playground-preview.webp`) and deploy workflow (`.github/workflows/pages.yml`).
 - Expanded `README.md` with dependency instructions, minimal example, Tailwind/Bootstrap/Fluent 2 inspiration notes, theme list, and screenshot (using `-` instead of em-dash).
