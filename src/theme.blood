@@ -28,20 +28,52 @@ pub struct SemanticColors {
     danger: Rgb
 }
 
-/// A resolved theme snapshot passed through a Blooding UI tree.
-@derive(std.Show)
+/// Built-in theme presets available out of the box.
+@derive(Copy, std.Eq, std.Hash, std.Show)
+pub enum ThemePreset {
+    BloodingLight
+    BloodingDark
+    FluentLight
+    FluentDark
+    MinimalLight
+    MinimalDark
+    HighContrast
+    Custom
+}
+
+/// Returns the display name for a theme preset.
+pub fn ThemePreset.label(preset: ThemePreset) -> str {
+    match preset {
+        .BloodingLight => "Blooding Light"
+        .BloodingDark => "Blooding Dark"
+        .FluentLight => "Fluent 2 Inspired Light"
+        .FluentDark => "Fluent 2 Inspired Dark"
+        .MinimalLight => "Minimal Light"
+        .MinimalDark => "Minimal Dark"
+        .HighContrast => "Blooding High Contrast"
+        .Custom => "Custom Theme"
+    }
+}
+
+/// A resolved, Copy-able theme snapshot passed through a Blooding UI tree.
+@derive(Copy, std.Show)
 pub struct Theme {
-    name: str
+    preset: ThemePreset
     mode: ThemeMode
     colors: SemanticColors
     density: Density = .Standard
     reduced_motion: bool = false
 }
 
+/// Returns the human-readable name for this theme.
+pub fn Theme.name(t: Theme) -> str {
+    t.preset.label()
+}
+
 /// Default Light theme from the Blooding Brand Book v1.0.
 pub fn Theme.blooding_light() -> Theme {
     Theme {
-        name: "Blooding Light"
+        preset: .BloodingLight
         mode: .Light
         colors: SemanticColors {
             background: Rgb.from_hex(LIGHT_BG)
@@ -65,7 +97,7 @@ pub fn Theme.blooding_light() -> Theme {
 /// Default Dark theme from the Blooding Brand Book v1.0.
 pub fn Theme.blooding_dark() -> Theme {
     Theme {
-        name: "Blooding Dark"
+        preset: .BloodingDark
         mode: .Dark
         colors: SemanticColors {
             background: Rgb.from_hex(OBSIDIAN)
@@ -89,7 +121,7 @@ pub fn Theme.blooding_dark() -> Theme {
 /// High-contrast accessibility theme derived from crisp foreground/background pairs.
 pub fn Theme.blooding_high_contrast() -> Theme {
     Theme {
-        name: "Blooding High Contrast"
+        preset: .HighContrast
         mode: .HighContrast
         colors: SemanticColors {
             background: Rgb.from_hex(0x000000)
@@ -110,24 +142,134 @@ pub fn Theme.blooding_high_contrast() -> Theme {
     }
 }
 
+/// Optional Fluent 2-inspired light theme (cool neutrals and crisp blue accent).
+pub fn Theme.fluent_light() -> Theme {
+    Theme {
+        preset: .FluentLight
+        mode: .Light
+        colors: SemanticColors {
+            background: Rgb.from_hex(0xF5F5F5)
+            surface: Rgb.from_hex(0xFFFFFF)
+            surface_subtle: Rgb.from_hex(0xEBEBEB)
+            text_primary: Rgb.from_hex(0x242424)
+            text_secondary: Rgb.from_hex(0x525252)
+            border: Rgb.from_hex(0xD1D1D1)
+            brand: Rgb.from_hex(0x0F6CBD)
+            action: Rgb.from_hex(0x0F6CBD)
+            on_action: Rgb.from_hex(0xFFFFFF)
+            accent: Rgb.from_hex(0x115EA3)
+            focus: Rgb.from_hex(0x0F6CBD)
+            success: Rgb.from_hex(0x107C10)
+            warn: Rgb.from_hex(0x8A5300)
+            danger: Rgb.from_hex(0xB10E1C)
+        }
+    }
+}
+
+/// Optional Fluent 2-inspired dark theme (neutral charcoal surfaces and soft blue accent).
+pub fn Theme.fluent_dark() -> Theme {
+    Theme {
+        preset: .FluentDark
+        mode: .Dark
+        colors: SemanticColors {
+            background: Rgb.from_hex(0x1F1F1F)
+            surface: Rgb.from_hex(0x292929)
+            surface_subtle: Rgb.from_hex(0x333333)
+            text_primary: Rgb.from_hex(0xFFFFFF)
+            text_secondary: Rgb.from_hex(0xC7C7C7)
+            border: Rgb.from_hex(0x474747)
+            brand: Rgb.from_hex(0x479EF5)
+            action: Rgb.from_hex(0x479EF5)
+            on_action: Rgb.from_hex(0x141414)
+            accent: Rgb.from_hex(0x62ABF5)
+            focus: Rgb.from_hex(0x479EF5)
+            success: Rgb.from_hex(0x54B054)
+            warn: Rgb.from_hex(0xF7B955)
+            danger: Rgb.from_hex(0xF47F8A)
+        }
+    }
+}
+
+/// Optional Minimal light theme (quiet monochrome palette).
+pub fn Theme.minimal_light() -> Theme {
+    Theme {
+        preset: .MinimalLight
+        mode: .Light
+        colors: SemanticColors {
+            background: Rgb.from_hex(0xFAFAFA)
+            surface: Rgb.from_hex(0xFFFFFF)
+            surface_subtle: Rgb.from_hex(0xF0F0F0)
+            text_primary: Rgb.from_hex(0x111111)
+            text_secondary: Rgb.from_hex(0x555555)
+            border: Rgb.from_hex(0xDCDCDC)
+            brand: Rgb.from_hex(0x111111)
+            action: Rgb.from_hex(0x18181B)
+            on_action: Rgb.from_hex(0xFFFFFF)
+            accent: Rgb.from_hex(0x3F3F46)
+            focus: Rgb.from_hex(0x18181B)
+            success: Rgb.from_hex(0x15803D)
+            warn: Rgb.from_hex(0xA16207)
+            danger: Rgb.from_hex(0xB91C1C)
+        }
+    }
+}
+
+/// Optional Minimal dark theme (quiet monochrome palette).
+pub fn Theme.minimal_dark() -> Theme {
+    Theme {
+        preset: .MinimalDark
+        mode: .Dark
+        colors: SemanticColors {
+            background: Rgb.from_hex(0x0E0E10)
+            surface: Rgb.from_hex(0x18181B)
+            surface_subtle: Rgb.from_hex(0x27272A)
+            text_primary: Rgb.from_hex(0xFAFAFA)
+            text_secondary: Rgb.from_hex(0xB4B4BC)
+            border: Rgb.from_hex(0x3F3F46)
+            brand: Rgb.from_hex(0xF4F4F5)
+            action: Rgb.from_hex(0xE4E4E7)
+            on_action: Rgb.from_hex(0x09090B)
+            accent: Rgb.from_hex(0xA1A1AA)
+            focus: Rgb.from_hex(0xE4E4E7)
+            success: Rgb.from_hex(0x4ADE80)
+            warn: Rgb.from_hex(0xFACC15)
+            danger: Rgb.from_hex(0xF87171)
+        }
+    }
+}
+
+/// Builds a built-in theme from a `ThemePreset`.
+pub fn Theme.from_preset(preset: ThemePreset) -> Theme {
+    match preset {
+        .BloodingLight => Theme.blooding_light()
+        .BloodingDark => Theme.blooding_dark()
+        .FluentLight => Theme.fluent_light()
+        .FluentDark => Theme.fluent_dark()
+        .MinimalLight => Theme.minimal_light()
+        .MinimalDark => Theme.minimal_dark()
+        .HighContrast => Theme.blooding_high_contrast()
+        .Custom => Theme.blooding_dark()
+    }
+}
+
 /// Returns a copy of this theme with a different density preset.
-pub fn Theme.with_density(move t: Theme, density: Density) -> Theme {
+pub fn Theme.with_density(t: Theme, density: Density) -> Theme {
     Theme { density, ..t }
 }
 
 /// Returns a copy of this theme with `reduced_motion` updated.
-pub fn Theme.with_reduced_motion(move t: Theme, reduced_motion: bool) -> Theme {
+pub fn Theme.with_reduced_motion(t: Theme, reduced_motion: bool) -> Theme {
     Theme { reduced_motion, ..t }
 }
 
 /// Returns a copy of this theme with an overridden accent and focus color.
-pub fn Theme.with_accent(move t: Theme, accent: Rgb) -> Theme {
+pub fn Theme.with_accent(t: Theme, accent: Rgb) -> Theme {
     let colors = SemanticColors { accent, focus: accent, ..t.colors }
     Theme { colors, ..t }
 }
 
 /// Returns a copy of this theme with an overridden semantic color palette.
-pub fn Theme.with_colors(move t: Theme, colors: SemanticColors) -> Theme {
+pub fn Theme.with_colors(t: Theme, colors: SemanticColors) -> Theme {
     Theme { colors, ..t }
 }
 
