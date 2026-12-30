@@ -1,0 +1,77 @@
+namespace blooding.ui
+
+// ---------------------------------------------------------------------------
+// Tailwind-inspired typed composition utilities over `ui.Style` and `ui.Box`.
+// Every utility maps to semantic `blooding_core` tokens instead of CSS strings.
+// ---------------------------------------------------------------------------
+
+/// Applies uniform token padding to a style.
+pub fn s_pad(st: ui.Style, space: blooding.core.Space, d: blooding.core.Density) -> ui.Style {
+    st.with_pad_all(space.scaled(d))
+}
+
+/// Applies horizontal token padding to a style.
+pub fn s_px(st: ui.Style, space: blooding.core.Space, d: blooding.core.Density) -> ui.Style {
+    let cur = st.pad
+    let v = space.scaled(d)
+    ui.Style { pad: ui.Insets { left: v, right: v, ..cur }, ..st }
+}
+
+/// Applies vertical token padding to a style.
+pub fn s_py(st: ui.Style, space: blooding.core.Space, d: blooding.core.Density) -> ui.Style {
+    let cur = st.pad
+    let v = space.scaled(d)
+    ui.Style { pad: ui.Insets { top: v, bottom: v, ..cur }, ..st }
+}
+
+/// Applies a semantic corner radius token to a style.
+pub fn s_rounded(st: ui.Style, radius: blooding.core.Radius) -> ui.Style {
+    st.with_radius(radius.pt()).with_corners(.Rounded)
+}
+
+/// Applies a semantic background color token to a style.
+pub fn s_bg(st: ui.Style, color: blooding.core.Rgb) -> ui.Style {
+    st.with_bg(to_ui_color(color))
+}
+
+/// Applies a semantic foreground text color token to a style.
+pub fn s_fg(st: ui.Style, color: blooding.core.Rgb) -> ui.Style {
+    st.with_color(to_ui_color(color))
+}
+
+/// Applies a tokenized border width and color to a style.
+pub fn s_border(st: ui.Style, width: blooding.core.BorderWidth, color: blooding.core.Rgb) -> ui.Style {
+    st.with_border(width.pt(), to_ui_color(color))
+}
+
+/// Applies a typography role token to a style.
+pub fn s_text(st: ui.Style, role: blooding.core.TypeRole) -> ui.Style {
+    st.with_font(to_ui_font(role))
+}
+
+/// Applies an elevation preset shadow to a style.
+pub fn s_shadow(st: ui.Style, elevation: blooding.core.Elevation, dark: bool) -> ui.Style {
+    let scale: f32 = if dark { 1.8 } else { 1.0 }
+    match elevation {
+        .Flat => ui.Style { shadow_blur: 0.0, shadow_dy: 0.0, shadow_alpha: 0.0, ..st }
+        .Subtle => ui.Style { shadow_blur: 4.0, shadow_dy: 1.0, shadow_alpha: 0.08 * scale, ..st }
+        .Raised => ui.Style { shadow_blur: 10.0, shadow_dy: 3.0, shadow_alpha: 0.12 * scale, ..st }
+        .Floating => ui.Style { shadow_blur: 18.0, shadow_dy: 6.0, shadow_alpha: 0.16 * scale, ..st }
+        .Modal => ui.Style { shadow_blur: 28.0, shadow_dy: 12.0, shadow_alpha: 0.22 * scale, ..st }
+    }
+}
+
+/// Builds a hugging `ui.Box` with a density-scaled gap token.
+pub fn b_gap(theme: blooding.core.Theme, gap: blooding.core.Space) -> ui.Box {
+    ui.Box { h: .Hug, gap: theme.space(gap) }
+}
+
+/// Builds a centered row `ui.Box` with a density-scaled gap token.
+pub fn b_row(theme: blooding.core.Theme, gap: blooding.core.Space) -> ui.Box {
+    ui.Box { h: .Hug, align: .Center, gap: theme.space(gap) }
+}
+
+/// Builds a fill-height `ui.Box` with a density-scaled gap token.
+pub fn b_fill(theme: blooding.core.Theme, gap: blooding.core.Space) -> ui.Box {
+    ui.Box { w: .Fill, h: .Fill, gap: theme.space(gap) }
+}
