@@ -25,4 +25,4 @@ This matrix reflects the **real capabilities shipped in Blood `0.0.26`** (`pkg/u
 
 ## Blooding Verification Status
 
-Tested against Blood `0.0.26` in headless mode (`ui.Scene`, `ui.FakeShell`, `ui.OutlineText`). Real windowed/device backend testing will be recorded here per target as each platform is verified.
+Tested against Blood `0.0.26` in headless unit-test mode (`ui.Scene`, `ui.FakeShell`, `ui.OutlineText`) and via Windows headless GPU rendering (`blood build packages/playground` + `--headless-render`, D3D12 + DirectWrite). Additional platform targets will be recorded here as they are verified.
