@@ -124,3 +124,64 @@ test "interactive button, checkbox, and switch dispatch messages" {
     w.input_with(mut s, .Activate { id: switch_id }, draw_demo, on_demo)
     assert s.enabled == true
 }
+
+fn draw_extended(s: DemoState, mut v: ui.View<Msg>) {
+    let theme = blooding.core.Theme.from_preset(.FluentDark)
+    let st = blooding.ui.s_shadow(
+        blooding.ui.s_border(
+            blooding.ui.s_rounded(
+                blooding.ui.s_pad(
+                    blooding.ui.s_bg(ui.Style.plain(), theme.colors.surface),
+                    .S3,
+                    theme.density,
+                ),
+                .Md,
+            ),
+            .Thin,
+            theme.colors.border,
+        ),
+        .Raised,
+        true,
+    )
+    let root_st = v.style(st)
+    v.col("ext", ui.Box { h: .Hug, gap: theme.space(.S3), style: root_st }) { mut v =>
+        blooding.ui.breadcrumbs(mut v, "crumbs", theme, ["Blooding", "Components", "Catalog"])
+        blooding.ui.tabs(mut v, "tabs", theme) { mut v =>
+            blooding.ui.tab_item(mut v, "t1", "Overview", true, theme, .Save)
+            blooding.ui.tab_item(mut v, "t2", "Tokens", false, theme, .Save)
+        }
+        blooding.ui.segmented_control(mut v, "seg", theme) { mut v =>
+            blooding.ui.segment_item(mut v, "s1", "Day", true, theme, .Save)
+            blooding.ui.segment_item(mut v, "s2", "Week", false, theme, .Save)
+        }
+        blooding.ui.button_group(mut v, "bg", theme) { mut v =>
+            blooding.ui.button(mut v, "b1", "Back", theme, .Secondary, .Sm, false, .Save)
+            blooding.ui.button(mut v, "b2", "Next", theme, .Primary, .Sm, false, .Save)
+        }
+        blooding.ui.list_item(mut v, "li", "Buttons", "Variants and sizes", true, theme, .Save)
+        v.row("meta", blooding.ui.b_row(theme, .S3)) { mut v =>
+            blooding.ui.avatar(mut v, "av", "VN", theme, .Md)
+            blooding.ui.progress(mut v, "prog", 0.65, theme, .Brand)
+            blooding.ui.skeleton(mut v, "sk", 80.0, 12.0, theme)
+        }
+        blooding.ui.accordion(mut v, "acc", "Details", s.checked, theme, .ToggleCheck) { mut v =>
+            blooding.ui.caption(mut v, "acc_body", theme, "Collapsible content.")
+        }
+        blooding.ui.toast(mut v, "toast", theme, .Success, "Saved successfully.")
+        blooding.ui.dialog(mut v, "dlg", "Publish theme", "Apply preset to workspace?", theme) { mut v =>
+            blooding.ui.button(mut v, "cancel", "Cancel", theme, .Ghost, .Sm, false, .Save)
+            blooding.ui.button(mut v, "confirm", "Apply", theme, .Primary, .Sm, false, .Save)
+        }
+    }
+}
+
+test "extended utilities, navigation, and data display components render and toggle" {
+    let s = DemoState { dark: true }
+    let w = ui.Scene.open<Msg>(256, 640.0, 900.0)
+    let sh = ui.FakeShell {}
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, draw_extended)
+
+    let acc_hdr = ui.key("ext").child("acc").child("header")
+    w.input_with(mut s, .Activate { id: acc_hdr }, draw_extended, on_demo)
+    assert s.checked == true
+}
