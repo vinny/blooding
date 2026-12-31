@@ -100,11 +100,11 @@ enum Msg { Save }
 struct State { count: u64 = 0 }
 
 fn draw(s: State, mut v: ui.View<Msg>) {
-    let theme = blooding.core.Theme.blooding_dark()
-    blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =>
-        blooding.ui.card(mut v, "card", theme, .Elevated, "Counter", "Built with blooding") { mut v =>
-            blooding.ui.badge(mut v, "status", theme, .Success, "WCAG AA")
-            blooding.ui.button(mut v, "save", "Clicked ${s.count}", theme, .Primary, .Md, false, .Save)
+    let theme = blooding_core.Theme.blooding_dark()
+    blooding_ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =>
+        blooding_ui.card(mut v, "card", theme, .Elevated, "Counter", "Built with blooding") { mut v =>
+            blooding_ui.badge(mut v, "status", theme, .Success, "WCAG AA")
+            blooding_ui.button(mut v, "save", "Clicked ${s.count}", theme, .Primary, .Md, false, .Save)
         }
     }
 }
@@ -125,7 +125,7 @@ pub fn main() -> u8 {
 
 ## Themes
 
-Built-in presets available via `blooding.core.Theme.from_preset(...)`:
+Built-in presets available via `blooding_core.Theme.from_preset(...)`:
 
 - `BloodingLight` / `BloodingDark` (default brand identity)
 - `FluentLight` / `FluentDark` (Fluent 2-inspired optional presets)
@@ -158,7 +158,7 @@ blood check adapters/iconify && blood test adapters/iconify/tests/ && blood lint
 Run the interactive playground:
 
 ```sh
-blood run blooding.playground.main
+blood run blooding_playground.main
 ```
 
 Render a headless PNG screenshot (where the target GPU backend is available):
