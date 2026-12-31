@@ -1,7 +1,7 @@
 /// Blooding UI layer bridging pure `blooding_core` tokens and themes onto Blood's native `pkg/ui`.
 Package {
     name: "blooding_ui"
-    version: "0.1.2"
+    version: "0.2.0"
     caps: []
     deps: [
         Dep {
