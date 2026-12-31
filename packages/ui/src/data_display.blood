@@ -1,12 +1,12 @@
-namespace blooding.ui
+namespace blooding_ui
 
 /// Emits a circular initials avatar sized by a control size token.
 pub fn avatar<Msg>(
     mut v: ui.View<Msg>,
     key: str,
     initials: str,
-    theme: blooding.core.Theme,
-    size: blooding.core.ControlSize,
+    theme: blooding_core.Theme,
+    size: blooding_core.ControlSize,
 ) {
     let d: f32 = match size {
         .Sm => 28.0
@@ -17,7 +17,7 @@ pub fn avatar<Msg>(
     let st = v.style(
         ui.Style.plain()
             .with_bg(ui.Color.mix_srgb(to_ui_color(c.surface), to_ui_color(c.brand), 0.22))
-            .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.brand).with_alpha(0.55))
+            .with_border(blooding_core.BorderWidth.Thin.pt(), to_ui_color(c.brand).with_alpha(0.55))
             .with_corners(.Capsule),
     )
     let txt_st = v.style(text_style(theme, .Label, .Primary))
@@ -31,7 +31,7 @@ pub fn progress<Msg>(
     mut v: ui.View<Msg>,
     key: str,
     value: f32,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: FeedbackTone,
 ) {
     let clamped = if value < 0.0 { 0.0 } else if value > 1.0 { 1.0 } else { value }
@@ -63,12 +63,12 @@ pub fn skeleton<Msg>(
     key: str,
     width_pt: f32,
     height_pt: f32,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
 ) {
     let st = v.style(
         ui.Style.plain()
             .with_bg(to_ui_color(theme.colors.surface_subtle))
-            .with_radius(blooding.core.Radius.Sm.pt())
+            .with_radius(blooding_core.Radius.Sm.pt())
             .with_corners(.Rounded),
     )
     v.rect(key, ui.Box { w: .Fixed { pt: width_pt }, h: .Fixed { pt: height_pt }, style: st })
@@ -80,7 +80,7 @@ pub fn accordion<Msg>(
     key: str,
     title: str,
     open: bool,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     move toggle_msg: Msg,
     body: |mut ui.View<Msg>| -> (),
 ) {
@@ -88,8 +88,8 @@ pub fn accordion<Msg>(
     let frame_st = v.style(
         ui.Style.plain()
             .with_bg(to_ui_color(c.surface))
-            .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.border))
-            .with_radius(blooding.core.Radius.Md.pt())
+            .with_border(blooding_core.BorderWidth.Thin.pt(), to_ui_color(c.border))
+            .with_radius(blooding_core.Radius.Md.pt())
             .with_corners(.Rounded),
     )
     let marker = if open { "▾" } else { "▸" }
@@ -116,7 +116,7 @@ pub fn accordion<Msg>(
 pub fn toast<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: FeedbackTone,
     message: str,
 ) {
@@ -131,8 +131,8 @@ pub fn toast<Msg>(
     let shadow_alpha: f32 = if theme.mode is .Dark { 0.40 } else { 0.16 }
     let base = ui.Style.plain()
         .with_bg(to_ui_color(c.surface))
-        .with_border(blooding.core.BorderWidth.Thin.pt(), accent.with_alpha(0.6))
-        .with_radius(blooding.core.Radius.Md.pt())
+        .with_border(blooding_core.BorderWidth.Thin.pt(), accent.with_alpha(0.6))
+        .with_radius(blooding_core.Radius.Md.pt())
         .with_corners(.Rounded)
         .with_pad(ui.Insets.xy(12.0, 8.0))
     let st = v.style(ui.Style { shadow_blur: 14.0, shadow_dy: 4.0, shadow_alpha, ..base })
@@ -150,15 +150,15 @@ pub fn dialog<Msg>(
     key: str,
     title: str,
     description: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     actions: |mut ui.View<Msg>| -> (),
 ) {
     let c = theme.colors
     let shadow_alpha: f32 = if theme.mode is .Dark { 0.50 } else { 0.22 }
     let base = ui.Style.plain()
         .with_bg(to_ui_color(c.surface))
-        .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.border))
-        .with_radius(blooding.core.Radius.Xl.pt())
+        .with_border(blooding_core.BorderWidth.Thin.pt(), to_ui_color(c.border))
+        .with_radius(blooding_core.Radius.Xl.pt())
         .with_corners(.Rounded)
         .with_pad_all(theme.space(.S6))
     let st = v.style(ui.Style { shadow_blur: 24.0, shadow_dy: 10.0, shadow_alpha, ..base })

@@ -1,4 +1,4 @@
-namespace blooding.ui.tests
+namespace blooding_ui.tests
 
 @derive(Copy, std.Eq)
 enum Msg {
@@ -28,66 +28,66 @@ fn on_demo(mut s: DemoState, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<
 
 fn draw_demo(s: DemoState, mut v: ui.View<Msg>) {
     let theme = if s.dark {
-        blooding.core.Theme.blooding_dark()
+        blooding_core.Theme.blooding_dark()
     } else {
-        blooding.core.Theme.blooding_light()
+        blooding_core.Theme.blooding_light()
     }
     let check_state = if s.checked {
-        blooding.ui.CheckState.Checked
+        blooding_ui.CheckState.Checked
     } else {
-        blooding.ui.CheckState.Unchecked
+        blooding_ui.CheckState.Unchecked
     }
-    blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =>
-        blooding.ui.heading(mut v, "title", theme, "Blooding")
-        blooding.ui.body_text(mut v, "body", theme, "Shape interfaces. Build natively.")
-        blooding.ui.divider(mut v, "sep", theme)
-        blooding.ui.card(mut v, "card", theme, .Elevated, "Settings", "Live preferences") { mut v =>
-            blooding.ui.badge(mut v, "status", theme, .Success, "Ready")
-            blooding.ui.alert(mut v, "info", theme, .Accent, "Note", "All controls use semantic tokens.")
-            blooding.ui.checkbox(mut v, "agree", "Accept terms", check_state, theme, .ToggleCheck)
-            blooding.ui.switch(mut v, "notify", "Enable alerts", s.enabled, theme, .ToggleSwitch)
-            blooding.ui.text_field(
+    blooding_ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =>
+        blooding_ui.heading(mut v, "title", theme, "Blooding")
+        blooding_ui.body_text(mut v, "body", theme, "Shape interfaces. Build natively.")
+        blooding_ui.divider(mut v, "sep", theme)
+        blooding_ui.card(mut v, "card", theme, .Elevated, "Settings", "Live preferences") { mut v =>
+            blooding_ui.badge(mut v, "status", theme, .Success, "Ready")
+            blooding_ui.alert(mut v, "info", theme, .Accent, "Note", "All controls use semantic tokens.")
+            blooding_ui.checkbox(mut v, "agree", "Accept terms", check_state, theme, .ToggleCheck)
+            blooding_ui.switch(mut v, "notify", "Enable alerts", s.enabled, theme, .ToggleSwitch)
+            blooding_ui.text_field(
                 mut v,
                 "name",
-                blooding.ui.TextFieldProps { label: "Project", value: "blooding", helper: "Lowercase identifier" },
+                blooding_ui.TextFieldProps { label: "Project", value: "blooding", helper: "Lowercase identifier" },
                 theme,
                 |move _s| Msg.NameChanged,
             )
-            blooding.ui.button(mut v, "save", "Save", theme, .Primary, .Md, false, .Save)
-            blooding.ui.button(mut v, "disabled_btn", "Locked", theme, .Secondary, .Sm, true, .Save)
+            blooding_ui.button(mut v, "save", "Save", theme, .Primary, .Md, false, .Save)
+            blooding_ui.button(mut v, "disabled_btn", "Locked", theme, .Secondary, .Sm, true, .Save)
         }
     }
 }
 
 test "color bridge matches ui.Color.from_rgb" {
-    let c = blooding.core.Rgb.from_hex(blooding.core.BRAND_CORAL)
-    assert blooding.ui.to_ui_color(c) == ui.Color.from_rgb(0xF05A67, 1.0)
+    let c = blooding_core.Rgb.from_hex(blooding_core.BRAND_CORAL)
+    assert blooding_ui.to_ui_color(c) == ui.Color.from_rgb(0xF05A67, 1.0)
 
     let rgba = c.with_alpha(255)
-    assert blooding.ui.rgba_to_ui_color(rgba) == ui.Color.from_rgb(0xF05A67, 1.0)
+    assert blooding_ui.rgba_to_ui_color(rgba) == ui.Color.from_rgb(0xF05A67, 1.0)
 }
 
 test "density scales ui.Insets and ui.Box gap" {
-    let t = blooding.core.Theme.blooding_dark().with_density(.Compact)
-    let ins = blooding.ui.to_ui_insets(.S4, t.density)
+    let t = blooding_core.Theme.blooding_dark().with_density(.Compact)
+    let ins = blooding_ui.to_ui_insets(.S4, t.density)
     assert ins.top > 13.5 && ins.top < 13.7
 
-    let b = blooding.ui.box_with_tokens(t, .S3, .S4, ui.StyleId.none())
+    let b = blooding_ui.box_with_tokens(t, .S3, .S4, ui.StyleId.none())
     assert b.gap > 10.1 && b.gap < 10.3
 }
 
 test "button and surface styles build for light and dark themes" {
-    let light = blooding.core.Theme.blooding_light()
-    let dark = blooding.core.Theme.blooding_dark()
+    let light = blooding_core.Theme.blooding_light()
+    let dark = blooding_core.Theme.blooding_dark()
 
-    let _lp = blooding.ui.button_style(light, .Primary, .Md)
-    let _ls = blooding.ui.button_style(light, .Secondary, .Sm)
-    let _lg = blooding.ui.button_style(light, .Ghost, .Lg)
-    let _ld = blooding.ui.button_style(light, .Danger, .Md)
+    let _lp = blooding_ui.button_style(light, .Primary, .Md)
+    let _ls = blooding_ui.button_style(light, .Secondary, .Sm)
+    let _lg = blooding_ui.button_style(light, .Ghost, .Lg)
+    let _ld = blooding_ui.button_style(light, .Danger, .Md)
 
-    let _dp = blooding.ui.button_style(dark, .Primary, .Md)
-    let _ds = blooding.ui.surface_style(dark, .Elevated, .Lg, .S4)
-    let _do = blooding.ui.surface_style(dark, .Outlined, .Md, .S3)
+    let _dp = blooding_ui.button_style(dark, .Primary, .Md)
+    let _ds = blooding_ui.surface_style(dark, .Elevated, .Lg, .S4)
+    let _do = blooding_ui.surface_style(dark, .Outlined, .Md, .S3)
     assert true
 }
 
@@ -126,12 +126,12 @@ test "interactive button, checkbox, and switch dispatch messages" {
 }
 
 fn draw_extended(s: DemoState, mut v: ui.View<Msg>) {
-    let theme = blooding.core.Theme.from_preset(.FluentDark)
-    let st = blooding.ui.s_shadow(
-        blooding.ui.s_border(
-            blooding.ui.s_rounded(
-                blooding.ui.s_pad(
-                    blooding.ui.s_bg(ui.Style.plain(), theme.colors.surface),
+    let theme = blooding_core.Theme.from_preset(.FluentDark)
+    let st = blooding_ui.s_shadow(
+        blooding_ui.s_border(
+            blooding_ui.s_rounded(
+                blooding_ui.s_pad(
+                    blooding_ui.s_bg(ui.Style.plain(), theme.colors.surface),
                     .S3,
                     theme.density,
                 ),
@@ -145,32 +145,32 @@ fn draw_extended(s: DemoState, mut v: ui.View<Msg>) {
     )
     let root_st = v.style(st)
     v.col("ext", ui.Box { h: .Hug, gap: theme.space(.S3), style: root_st }) { mut v =>
-        blooding.ui.breadcrumbs(mut v, "crumbs", theme, ["Blooding", "Components", "Catalog"])
-        blooding.ui.tabs(mut v, "tabs", theme) { mut v =>
-            blooding.ui.tab_item(mut v, "t1", "Overview", true, theme, .Save)
-            blooding.ui.tab_item(mut v, "t2", "Tokens", false, theme, .Save)
+        blooding_ui.breadcrumbs(mut v, "crumbs", theme, ["Blooding", "Components", "Catalog"])
+        blooding_ui.tabs(mut v, "tabs", theme) { mut v =>
+            blooding_ui.tab_item(mut v, "t1", "Overview", true, theme, .Save)
+            blooding_ui.tab_item(mut v, "t2", "Tokens", false, theme, .Save)
         }
-        blooding.ui.segmented_control(mut v, "seg", theme) { mut v =>
-            blooding.ui.segment_item(mut v, "s1", "Day", true, theme, .Save)
-            blooding.ui.segment_item(mut v, "s2", "Week", false, theme, .Save)
+        blooding_ui.segmented_control(mut v, "seg", theme) { mut v =>
+            blooding_ui.segment_item(mut v, "s1", "Day", true, theme, .Save)
+            blooding_ui.segment_item(mut v, "s2", "Week", false, theme, .Save)
         }
-        blooding.ui.button_group(mut v, "bg", theme) { mut v =>
-            blooding.ui.button(mut v, "b1", "Back", theme, .Secondary, .Sm, false, .Save)
-            blooding.ui.button(mut v, "b2", "Next", theme, .Primary, .Sm, false, .Save)
+        blooding_ui.button_group(mut v, "bg", theme) { mut v =>
+            blooding_ui.button(mut v, "b1", "Back", theme, .Secondary, .Sm, false, .Save)
+            blooding_ui.button(mut v, "b2", "Next", theme, .Primary, .Sm, false, .Save)
         }
-        blooding.ui.list_item(mut v, "li", "Buttons", "Variants and sizes", true, theme, .Save)
-        v.row("meta", blooding.ui.b_row(theme, .S3)) { mut v =>
-            blooding.ui.avatar(mut v, "av", "VN", theme, .Md)
-            blooding.ui.progress(mut v, "prog", 0.65, theme, .Brand)
-            blooding.ui.skeleton(mut v, "sk", 80.0, 12.0, theme)
+        blooding_ui.list_item(mut v, "li", "Buttons", "Variants and sizes", true, theme, .Save)
+        v.row("meta", blooding_ui.b_row(theme, .S3)) { mut v =>
+            blooding_ui.avatar(mut v, "av", "VN", theme, .Md)
+            blooding_ui.progress(mut v, "prog", 0.65, theme, .Brand)
+            blooding_ui.skeleton(mut v, "sk", 80.0, 12.0, theme)
         }
-        blooding.ui.accordion(mut v, "acc", "Details", s.checked, theme, .ToggleCheck) { mut v =>
-            blooding.ui.caption(mut v, "acc_body", theme, "Collapsible content.")
+        blooding_ui.accordion(mut v, "acc", "Details", s.checked, theme, .ToggleCheck) { mut v =>
+            blooding_ui.caption(mut v, "acc_body", theme, "Collapsible content.")
         }
-        blooding.ui.toast(mut v, "toast", theme, .Success, "Saved successfully.")
-        blooding.ui.dialog(mut v, "dlg", "Publish theme", "Apply preset to workspace?", theme) { mut v =>
-            blooding.ui.button(mut v, "cancel", "Cancel", theme, .Ghost, .Sm, false, .Save)
-            blooding.ui.button(mut v, "confirm", "Apply", theme, .Primary, .Sm, false, .Save)
+        blooding_ui.toast(mut v, "toast", theme, .Success, "Saved successfully.")
+        blooding_ui.dialog(mut v, "dlg", "Publish theme", "Apply preset to workspace?", theme) { mut v =>
+            blooding_ui.button(mut v, "cancel", "Cancel", theme, .Ghost, .Sm, false, .Save)
+            blooding_ui.button(mut v, "confirm", "Apply", theme, .Primary, .Sm, false, .Save)
         }
     }
 }

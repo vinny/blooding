@@ -1,17 +1,17 @@
-namespace blooding.ui
+namespace blooding_ui
 
-/// Converts a pure `blooding.core.Rgb` token into an opaque Blood `ui.Color`.
-pub fn to_ui_color(c: blooding.core.Rgb) -> ui.Color {
+/// Converts a pure `blooding_core.Rgb` token into an opaque Blood `ui.Color`.
+pub fn to_ui_color(c: blooding_core.Rgb) -> ui.Color {
     ui.Color.from_rgb(c.to_hex(), 1.0)
 }
 
-/// Converts a pure `blooding.core.Rgba` token into a Blood `ui.Color`.
-pub fn rgba_to_ui_color(c: blooding.core.Rgba) -> ui.Color {
+/// Converts a pure `blooding_core.Rgba` token into a Blood `ui.Color`.
+pub fn rgba_to_ui_color(c: blooding_core.Rgba) -> ui.Color {
     ui.Color.from_rgb(c.rgb().to_hex(), c.a.to_f32() / 255.0)
 }
 
 /// Maps a Blooding typography role to a Blood `ui.Font` preset.
-pub fn to_ui_font(role: blooding.core.TypeRole) -> ui.Font {
+pub fn to_ui_font(role: blooding_core.TypeRole) -> ui.Font {
     let st = role.style()
     let face = if st.weight >= 700 {
         ui.FACE_BOLD
@@ -29,24 +29,24 @@ pub fn to_ui_font(role: blooding.core.TypeRole) -> ui.Font {
 }
 
 /// Converts a spacing token into uniform `ui.Insets` scaled for `density`.
-pub fn to_ui_insets(pad: blooding.core.Space, density: blooding.core.Density) -> ui.Insets {
+pub fn to_ui_insets(pad: blooding_core.Space, density: blooding_core.Density) -> ui.Insets {
     ui.Insets.all(pad.scaled(density))
 }
 
 /// Converts horizontal and vertical spacing tokens into `ui.Insets` scaled for `density`.
 pub fn to_ui_insets_xy(
-    x: blooding.core.Space,
-    y: blooding.core.Space,
-    density: blooding.core.Density,
+    x: blooding_core.Space,
+    y: blooding_core.Space,
+    density: blooding_core.Density,
 ) -> ui.Insets {
     ui.Insets.xy(x.scaled(density), y.scaled(density))
 }
 
 /// Builds a density-aware `ui.Box` using Blooding spacing tokens.
 pub fn box_with_tokens(
-    theme: blooding.core.Theme,
-    gap: blooding.core.Space,
-    pad: blooding.core.Space,
+    theme: blooding_core.Theme,
+    gap: blooding_core.Space,
+    pad: blooding_core.Space,
     style: ui.StyleId,
 ) -> ui.Box {
     ui.Box {

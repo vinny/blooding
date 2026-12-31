@@ -1,4 +1,4 @@
-namespace blooding.ui
+namespace blooding_ui
 
 /// Semantic feedback tones shared by badges and alerts.
 @derive(Copy, std.Eq, std.Hash, std.Show)
@@ -10,7 +10,7 @@ pub enum FeedbackTone {
     Danger
 }
 
-fn feedback_color(theme: blooding.core.Theme, tone: FeedbackTone) -> ui.Color {
+fn feedback_color(theme: blooding_core.Theme, tone: FeedbackTone) -> ui.Color {
     let c = theme.colors
     match tone {
         .Brand => to_ui_color(c.brand)
@@ -25,7 +25,7 @@ fn feedback_color(theme: blooding.core.Theme, tone: FeedbackTone) -> ui.Color {
 pub fn badge<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: FeedbackTone,
     label: str,
 ) {
@@ -35,8 +35,8 @@ pub fn badge<Msg>(
     let box_st = v.style(
         ui.Style.plain()
             .with_bg(bg)
-            .with_border(blooding.core.BorderWidth.Hairline.pt(), fg.with_alpha(0.50))
-            .with_radius(blooding.core.Radius.Pill.pt())
+            .with_border(blooding_core.BorderWidth.Hairline.pt(), fg.with_alpha(0.50))
+            .with_radius(blooding_core.Radius.Pill.pt())
             .with_corners(.Capsule)
             .with_pad(ui.Insets.xy(9.0, 3.0)),
     )
@@ -50,7 +50,7 @@ pub fn badge<Msg>(
 pub fn alert<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: FeedbackTone,
     title: str,
     message: str,
@@ -60,8 +60,8 @@ pub fn alert<Msg>(
     let st = v.style(
         ui.Style.plain()
             .with_bg(bg)
-            .with_border(blooding.core.BorderWidth.Thin.pt(), fg.with_alpha(0.55))
-            .with_radius(blooding.core.Radius.Md.pt())
+            .with_border(blooding_core.BorderWidth.Thin.pt(), fg.with_alpha(0.55))
+            .with_radius(blooding_core.Radius.Md.pt())
             .with_corners(.Rounded)
             .with_pad_all(theme.space(.S3)),
     )

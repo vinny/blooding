@@ -1,4 +1,4 @@
-namespace blooding.ui
+namespace blooding_ui
 
 /// Tri-state value for `checkbox`.
 @derive(Copy, std.Eq, std.Hash, std.Show)
@@ -15,7 +15,7 @@ pub fn checkbox<Msg>(
     key: str,
     label: str,
     state: CheckState,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     move msg: Msg,
 ) {
     let c = theme.colors
@@ -44,7 +44,7 @@ pub fn checkbox<Msg>(
         v.row("overlay", ui.Box { h: .Fill, align: .Center }) { mut v =>
             v.decorative()
             let box_st = v.style(ui.Style {
-                radius: blooding.core.Radius.Sm.pt()
+                radius: blooding_core.Radius.Sm.pt()
                 corners: .Rounded
                 border_w: if active { 0.0 } else { 1.5 }
                 bg: .Some(fill)
@@ -80,7 +80,7 @@ pub fn switch<Msg>(
     key: str,
     label: str,
     checked: bool,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     move msg: Msg,
 ) {
     let c = theme.colors
@@ -144,7 +144,7 @@ pub fn text_field<Msg>(
     mut v: ui.View<Msg>,
     key: str,
     props: TextFieldProps,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     send: |move str| -> Msg,
 ) {
     let c = theme.colors
@@ -152,8 +152,8 @@ pub fn text_field<Msg>(
     let field_st = v.style(
         ui.Style.plain()
             .with_bg(to_ui_color(c.surface))
-            .with_border(blooding.core.BorderWidth.Thin.pt(), border_col)
-            .with_radius(blooding.core.Radius.Md.pt())
+            .with_border(blooding_core.BorderWidth.Thin.pt(), border_col)
+            .with_radius(blooding_core.Radius.Md.pt())
             .with_corners(.Rounded)
             .with_pad(ui.Insets.xy(10.0, 6.0))
             .with_color(to_ui_color(c.text_primary))
@@ -161,7 +161,7 @@ pub fn text_field<Msg>(
     )
     let spec = ui.FieldSpec {
         w: .Fill
-        h: .Fixed { pt: blooding.core.ControlSize.Md.height_pt(theme.density) }
+        h: .Fixed { pt: blooding_core.ControlSize.Md.height_pt(theme.density) }
         style: field_st
     }
     v.col(key, ui.Box { h: .Hug, gap: 4.0 }) { mut v =>

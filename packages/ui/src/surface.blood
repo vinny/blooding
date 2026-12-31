@@ -1,4 +1,4 @@
-namespace blooding.ui
+namespace blooding_ui
 
 /// Surface tone presets mapped to Blooding semantic colors.
 @derive(Copy, std.Eq, std.Hash, std.Show)
@@ -33,10 +33,10 @@ pub enum ButtonKind {
 
 /// Resolves a `ui.Style` for a surface container using semantic theme tokens.
 pub fn surface_style(
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: SurfaceTone,
-    radius: blooding.core.Radius,
-    pad: blooding.core.Space,
+    radius: blooding_core.Radius,
+    pad: blooding_core.Space,
 ) -> ui.Style {
     let c = theme.colors
     let r = radius.pt()
@@ -48,19 +48,19 @@ pub fn surface_style(
         .Subtle => base.with_bg(to_ui_color(c.surface_subtle))
         .Outlined => base
             .with_bg(ui.Color.clear())
-            .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.border))
+            .with_border(blooding_core.BorderWidth.Thin.pt(), to_ui_color(c.border))
         .Elevated => {
             let shadow_alpha: f32 = if theme.mode is .Dark { 0.36 } else { 0.14 }
             let framed = base
                 .with_bg(to_ui_color(c.surface))
-                .with_border(blooding.core.BorderWidth.Thin.pt(), to_ui_color(c.border))
+                .with_border(blooding_core.BorderWidth.Thin.pt(), to_ui_color(c.border))
             ui.Style { shadow_blur: 12.0, shadow_dy: 4.0, shadow_alpha, ..framed }
         }
     }
 }
 
 /// Resolves a text `ui.Color` from a semantic `TextTone`.
-pub fn text_color(theme: blooding.core.Theme, tone: TextTone) -> ui.Color {
+pub fn text_color(theme: blooding_core.Theme, tone: TextTone) -> ui.Color {
     let c = theme.colors
     match tone {
         .Primary => to_ui_color(c.text_primary)
@@ -75,8 +75,8 @@ pub fn text_color(theme: blooding.core.Theme, tone: TextTone) -> ui.Color {
 
 /// Resolves a `ui.Style` for typography roles using semantic text tones.
 pub fn text_style(
-    theme: blooding.core.Theme,
-    role: blooding.core.TypeRole,
+    theme: blooding_core.Theme,
+    role: blooding_core.TypeRole,
     tone: TextTone,
 ) -> ui.Style {
     ui.Style.plain().with_font(to_ui_font(role)).with_color(text_color(theme, tone))
@@ -84,25 +84,25 @@ pub fn text_style(
 
 /// Resolves a themed button `ui.Style` with sRGB-blended hover and pressed fills.
 pub fn button_style(
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     kind: ButtonKind,
-    size: blooding.core.ControlSize,
+    size: blooding_core.ControlSize,
 ) -> ui.Style {
     let c = theme.colors
     let text_ink = to_ui_color(c.text_primary)
     let on_action = to_ui_color(c.on_action)
     let pad_y = match size {
-        .Sm => blooding.core.Space.S1
-        .Md => blooding.core.Space.S2
-        .Lg => blooding.core.Space.S3
+        .Sm => blooding_core.Space.S1
+        .Md => blooding_core.Space.S2
+        .Lg => blooding_core.Space.S3
     }
     let pad_x = match size {
-        .Sm => blooding.core.Space.S3
-        .Md => blooding.core.Space.S4
-        .Lg => blooding.core.Space.S6
+        .Sm => blooding_core.Space.S3
+        .Md => blooding_core.Space.S4
+        .Lg => blooding_core.Space.S6
     }
     let base = ui.Style.plain()
-        .with_radius(blooding.core.Radius.Md.pt())
+        .with_radius(blooding_core.Radius.Md.pt())
         .with_corners(.Rounded)
         .with_font(to_ui_font(.Label))
         .with_pad(to_ui_insets_xy(pad_x, pad_y, theme.density))
@@ -156,11 +156,11 @@ pub fn button_style(
 pub fn surface<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: SurfaceTone,
-    radius: blooding.core.Radius,
-    pad: blooding.core.Space,
-    gap: blooding.core.Space,
+    radius: blooding_core.Radius,
+    pad: blooding_core.Space,
+    gap: blooding_core.Space,
     body: |mut ui.View<Msg>| -> (),
 ) {
     let st = v.style(surface_style(theme, tone, radius, pad))
@@ -173,7 +173,7 @@ pub fn surface<Msg>(
 pub fn heading<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     text: str,
 ) {
     let st = v.style(text_style(theme, .H1, .Primary))
@@ -184,7 +184,7 @@ pub fn heading<Msg>(
 pub fn body_text<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     text: str,
 ) {
     let st = v.style(text_style(theme, .Body, .Primary))
@@ -195,7 +195,7 @@ pub fn body_text<Msg>(
 pub fn caption<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     text: str,
 ) {
     let st = v.style(text_style(theme, .Caption, .Secondary))
@@ -206,7 +206,7 @@ pub fn caption<Msg>(
 pub fn divider<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
 ) {
     let st = v.style(ui.Style.plain().with_bg(to_ui_color(theme.colors.border)).with_corners(.Sharp))
     v.rect(key, ui.Box { w: .Fill, h: .Fixed(1.0), style: st })

@@ -1,4 +1,4 @@
-namespace blooding.ui
+namespace blooding_ui
 
 /// Emits a themed push button using `blooding_core` semantic tokens.
 /// When `disabled` is true, renders muted styling and emits no interactive hit target.
@@ -6,9 +6,9 @@ pub fn button<Msg>(
     mut v: ui.View<Msg>,
     key: str,
     label: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     kind: ButtonKind,
-    size: blooding.core.ControlSize,
+    size: blooding_core.ControlSize,
     disabled: bool,
     move msg: Msg,
 ) {
@@ -33,7 +33,7 @@ pub fn button<Msg>(
 pub fn card<Msg>(
     mut v: ui.View<Msg>,
     key: str,
-    theme: blooding.core.Theme,
+    theme: blooding_core.Theme,
     tone: SurfaceTone,
     title: str,
     subtitle: str,
