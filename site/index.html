@@ -702,10 +702,10 @@
     ]
 }</code></pre>
         <pre><code>fn draw(s: State, mut v: ui.View&lt;Msg&gt;) {
-    let theme = blooding.core.Theme.blooding_dark()
-    blooding.ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =&gt;
-        blooding.ui.card(mut v, "card", theme, .Elevated, "Hello", "Built natively") { mut v =&gt;
-            blooding.ui.button(mut v, "ok", "Clicked ${s.count}", theme, .Primary, .Md, false, .Save)
+    let theme = blooding_core.Theme.blooding_dark()
+    blooding_ui.surface(mut v, "root", theme, .Background, .None, .S4, .S3) { mut v =&gt;
+        blooding_ui.card(mut v, "card", theme, .Elevated, "Hello", "Built natively") { mut v =&gt;
+            blooding_ui.button(mut v, "ok", "Clicked ${s.count}", theme, .Primary, .Md, false, .Save)
         }
     }
 }</code></pre>
