@@ -121,7 +121,7 @@ fn draw_sidebar(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.V
         v.space()
         blooding_ui.divider(mut v, "div_bot", theme)
         blooding_ui.caption(mut v, "theme_name", theme, s.preset.label())
-        blooding_ui.badge(mut v, "ver", theme, .Brand, "Blood 0.0.28")
+        blooding_ui.badge(mut v, "ver", theme, .Brand, "Blood 0.0.29")
     }
 }
 
@@ -299,7 +299,7 @@ fn draw_inputs(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.Vi
 
 fn draw_feedback(move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
     blooding_ui.toast(mut v, "toast_ok", theme, .Success, "Preset applied to playground.")
-    blooding_ui.alert(mut v, "alert_warn", theme, .Warn, "Pre-alpha runtime", "Blooding targets Blood 0.0.28.")
+    blooding_ui.alert(mut v, "alert_warn", theme, .Warn, "Pre-alpha runtime", "Blooding targets Blood 0.0.29.")
     blooding_ui.card(mut v, "loading_card", theme, .Subtle, "Loading & Progress", "Skeleton and progress bars") { mut v =>
         blooding_ui.skeleton(mut v, "sk1", 220.0, 14.0, theme)
         blooding_ui.skeleton(mut v, "sk2", 160.0, 12.0, theme)
