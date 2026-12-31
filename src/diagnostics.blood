@@ -1,4 +1,4 @@
-namespace blooding.core
+namespace blooding_core
 
 /// Severity level for theme and design-system diagnostics.
 @derive(Copy, std.Eq, std.Hash, std.Show)

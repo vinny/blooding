@@ -1,4 +1,4 @@
-namespace blooding.core.tests
+namespace blooding_core.tests
 
 fn approx_eq(a: f32, b: f32, eps: f32) -> bool {
     let d = a - b
@@ -7,7 +7,7 @@ fn approx_eq(a: f32, b: f32, eps: f32) -> bool {
 }
 
 test "Rgb hex roundtrip and alpha promotion" {
-    let coral = blooding.core.Rgb.from_hex(blooding.core.BRAND_CORAL)
+    let coral = blooding_core.Rgb.from_hex(blooding_core.BRAND_CORAL)
     assert coral.r == 0xF0
     assert coral.g == 0x5A
     assert coral.b == 0x67
@@ -19,27 +19,27 @@ test "Rgb hex roundtrip and alpha promotion" {
 }
 
 test "sRGB to linear conversion and WCAG contrast extremes" {
-    let black = blooding.core.Rgb.from_hex(0x000000)
-    let white = blooding.core.Rgb.from_hex(0xFFFFFF)
+    let black = blooding_core.Rgb.from_hex(0x000000)
+    let white = blooding_core.Rgb.from_hex(0xFFFFFF)
 
     assert approx_eq(black.luminance(), 0.0, 0.0001)
     assert approx_eq(white.luminance(), 1.0, 0.0001)
-    assert approx_eq(blooding.core.contrast_ratio(black, white), 21.0, 0.01)
-    assert approx_eq(blooding.core.contrast_ratio(white, white), 1.0, 0.001)
+    assert approx_eq(blooding_core.contrast_ratio(black, white), 21.0, 0.01)
+    assert approx_eq(blooding_core.contrast_ratio(white, white), 1.0, 0.001)
 
-    let lin_white = blooding.core.Rgba.from_hex(0xFFFFFF).to_linear()
+    let lin_white = blooding_core.Rgba.from_hex(0xFFFFFF).to_linear()
     assert approx_eq(lin_white.r, 1.0, 0.0001)
     assert approx_eq(lin_white.a, 1.0, 0.0001)
 }
 
 test "built-in themes pass WCAG contrast audit" {
-    let light = blooding.core.Theme.blooding_light()
-    let dark = blooding.core.Theme.blooding_dark()
-    let hc = blooding.core.Theme.blooding_high_contrast()
-    let fl = blooding.core.Theme.from_preset(.FluentLight)
-    let fd = blooding.core.Theme.from_preset(.FluentDark)
-    let ml = blooding.core.Theme.from_preset(.MinimalLight)
-    let md = blooding.core.Theme.from_preset(.MinimalDark)
+    let light = blooding_core.Theme.blooding_light()
+    let dark = blooding_core.Theme.blooding_dark()
+    let hc = blooding_core.Theme.blooding_high_contrast()
+    let fl = blooding_core.Theme.from_preset(.FluentLight)
+    let fd = blooding_core.Theme.from_preset(.FluentDark)
+    let ml = blooding_core.Theme.from_preset(.MinimalLight)
+    let md = blooding_core.Theme.from_preset(.MinimalDark)
 
     assert light.audit_contrast().len() == 0
     assert dark.audit_contrast().len() == 0
@@ -52,9 +52,9 @@ test "built-in themes pass WCAG contrast audit" {
 }
 
 test "contrast audit reports low-contrast overrides" {
-    let base = blooding.core.Theme.blooding_light()
-    let bad_colors = blooding.core.SemanticColors {
-        text_primary: blooding.core.Rgb.from_hex(0xEEEEEE)
+    let base = blooding_core.Theme.blooding_light()
+    let bad_colors = blooding_core.SemanticColors {
+        text_primary: blooding_core.Rgb.from_hex(0xEEEEEE)
         ..base.colors
     }
     let bad_theme = base.with_colors(bad_colors)
@@ -63,20 +63,20 @@ test "contrast audit reports low-contrast overrides" {
 }
 
 test "density, spacing, breakpoint, and control sizing tokens" {
-    assert approx_eq(blooding.core.Space.S4.pt(), 16.0, 0.001)
-    assert approx_eq(blooding.core.Space.S4.scaled(.Compact), 13.6, 0.01)
-    assert approx_eq(blooding.core.Space.S4.scaled(.Comfortable), 18.4, 0.01)
+    assert approx_eq(blooding_core.Space.S4.pt(), 16.0, 0.001)
+    assert approx_eq(blooding_core.Space.S4.scaled(.Compact), 13.6, 0.01)
+    assert approx_eq(blooding_core.Space.S4.scaled(.Comfortable), 18.4, 0.01)
 
-    assert blooding.core.Breakpoint.from_width(400.0) == .Compact
-    assert blooding.core.Breakpoint.from_width(720.0) == .Medium
-    assert blooding.core.Breakpoint.from_width(1024.0) == .Expanded
-    assert blooding.core.Breakpoint.from_width(1440.0) == .Wide
+    assert blooding_core.Breakpoint.from_width(400.0) == .Compact
+    assert blooding_core.Breakpoint.from_width(720.0) == .Medium
+    assert blooding_core.Breakpoint.from_width(1024.0) == .Expanded
+    assert blooding_core.Breakpoint.from_width(1440.0) == .Wide
 
-    assert approx_eq(blooding.core.ControlSize.Md.height_pt(.Standard), 40.0, 0.001)
+    assert approx_eq(blooding_core.ControlSize.Md.height_pt(.Standard), 40.0, 0.001)
 }
 
 test "motion duration respects reduced_motion" {
-    let t = blooding.core.Theme.blooding_dark()
+    let t = blooding_core.Theme.blooding_dark()
     assert t.duration_ms(.Micro) == 140
     assert t.duration_ms(.Component) == 200
     assert t.duration_ms(.Surface) == 260
@@ -88,9 +88,9 @@ test "motion duration respects reduced_motion" {
 }
 
 test "theme overrides preserve unchanged tokens" {
-    let base = blooding.core.Theme.blooding_dark()
+    let base = blooding_core.Theme.blooding_dark()
     let expected_brand = base.colors.brand
-    let accent = blooding.core.Rgb.from_hex(0x40BFA5)
+    let accent = blooding_core.Rgb.from_hex(0x40BFA5)
     let custom = base.with_accent(accent).with_density(.Compact)
 
     assert custom.mode == .Dark
@@ -101,9 +101,9 @@ test "theme overrides preserve unchanged tokens" {
 }
 
 test "typography roles map to expected families and sizes" {
-    assert blooding.core.TypeRole.Display.family() == "Sora"
-    assert blooding.core.TypeRole.Body.family() == "Inter"
-    assert blooding.core.TypeRole.Code.family() == "JetBrains Mono"
-    assert blooding.core.TypeRole.Code.style().monospace == true
-    assert blooding.core.TypeRole.Body.style().size_pt == 15.0
+    assert blooding_core.TypeRole.Display.family() == "Sora"
+    assert blooding_core.TypeRole.Body.family() == "Inter"
+    assert blooding_core.TypeRole.Code.family() == "JetBrains Mono"
+    assert blooding_core.TypeRole.Code.style().monospace == true
+    assert blooding_core.TypeRole.Body.style().size_pt == 15.0
 }

@@ -1,4 +1,4 @@
-namespace blooding.core
+namespace blooding_core
 
 /// Supported theme contrast/brightness modes.
 @derive(Copy, std.Eq, std.Hash, std.Show)

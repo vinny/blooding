@@ -1,4 +1,4 @@
-namespace blooding.core
+namespace blooding_core
 
 /// An sRGB color stored as 8-bit channels (`0..=255`).
 @derive(Copy, std.Eq, std.Hash, std.Show)
