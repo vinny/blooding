@@ -25,4 +25,4 @@ Blooding will **layer on top of Blood's existing `pkg/ui`, `pkg/ui/tokens`, `pkg
 ## Consequences
 
 - **Positive:** Dramatically smaller scope, real native GPU rendering on all Blood-supported targets, immediate access to `FakeShell` / `OutlineText` headless tests, and seamless alignment with Blood's own evolution.
-- **Trade-off:** Blooding tracks Blood pre-alpha (`0.0.28`) `pkg/ui` APIs and inherits current host limits (for example, Windows marked experimental, Linux missing screen reader/Wayland IME). Keeping `blooding_core` isolated limits churn if `pkg/ui` signatures evolve.
+- **Trade-off:** Blooding tracks Blood pre-alpha (`0.0.29`) `pkg/ui` APIs and inherits current host limits (for example, Windows marked experimental, Linux missing screen reader/Wayland IME). Keeping `blooding_core` isolated limits churn if `pkg/ui` signatures evolve.
