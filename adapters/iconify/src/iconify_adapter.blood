@@ -1,4 +1,4 @@
-namespace blooding.iconify
+namespace blooding_iconify
 
 /// Tokenized icon sizes in logical pixels.
 @derive(Copy, std.Eq, std.Hash, std.Show)
@@ -42,8 +42,8 @@ fn hex_digit(n: u8) -> str {
     }
 }
 
-/// Formats a `blooding.core.Rgb` color as an uppercase `#RRGGBB` string for `blood_iconify.RenderOptions`.
-pub fn rgb_to_hex_string(c: blooding.core.Rgb) -> str {
+/// Formats a `blooding_core.Rgb` color as an uppercase `#RRGGBB` string for `blood_iconify.RenderOptions`.
+pub fn rgb_to_hex_string(c: blooding_core.Rgb) -> str {
     let out = "#"
     out.push(hex_digit(c.r >> 4))
     out.push(hex_digit(c.r))
@@ -65,7 +65,7 @@ pub struct ThemedIconSpec {
 }
 
 /// Builds a `ThemedIconSpec` using the theme's primary text color.
-pub fn icon_primary(id: str, size: IconSize, theme: blooding.core.Theme) -> ThemedIconSpec {
+pub fn icon_primary(id: str, size: IconSize, theme: blooding_core.Theme) -> ThemedIconSpec {
     ThemedIconSpec {
         id: id.clone()
         size_px: size.px()
@@ -73,8 +73,8 @@ pub fn icon_primary(id: str, size: IconSize, theme: blooding.core.Theme) -> Them
     }
 }
 
-/// Builds a `ThemedIconSpec` using an explicit `blooding.core.Rgb` token.
-pub fn icon_colored(id: str, size: IconSize, color: blooding.core.Rgb) -> ThemedIconSpec {
+/// Builds a `ThemedIconSpec` using an explicit `blooding_core.Rgb` token.
+pub fn icon_colored(id: str, size: IconSize, color: blooding_core.Rgb) -> ThemedIconSpec {
     ThemedIconSpec {
         id: id.clone()
         size_px: size.px()

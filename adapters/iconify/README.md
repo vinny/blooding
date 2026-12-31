@@ -22,7 +22,7 @@ deps: [
 Then build the spec from your active Blooding theme and forward it to `blood_iconify_ui.icon_with`:
 
 ```blood
-let spec = blooding.iconify.icon_primary("lucide:check", .Md, theme)
+let spec = blooding_iconify.icon_primary("lucide:check", .Md, theme)
 let opts = blood_iconify.RenderOptions {
     width: spec.size_px.to_i32()
     height: spec.size_px.to_i32()
