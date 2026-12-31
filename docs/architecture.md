@@ -1,6 +1,6 @@
 # Architecture
 
-Blooding is a native-first design system layered directly on top of Blood `0.0.28`'s built-in UI and pure math/graphics packages.
+Blooding is a native-first design system layered directly on top of Blood `0.0.29`'s built-in UI and pure math/graphics packages.
 
 ## Layering
 
