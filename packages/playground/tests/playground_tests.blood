@@ -1,7 +1,7 @@
-namespace blooding.playground.tests
+namespace blooding_playground.tests
 
 test "playground resolves all presets with passing WCAG contrast" {
-    let presets: [blooding.core.ThemePreset; 7] = [
+    let presets: [blooding_core.ThemePreset; 7] = [
         .BloodingLight,
         .BloodingDark,
         .FluentLight,
@@ -11,50 +11,50 @@ test "playground resolves all presets with passing WCAG contrast" {
         .HighContrast,
     ]
     for i in 0..presets.len() {
-        let s = blooding.playground.PlaygroundState { preset: presets[i] }
-        assert blooding.playground.resolve_theme(s).audit_contrast().len() == 0
+        let s = blooding_playground.PlaygroundState { preset: presets[i] }
+        assert blooding_playground.resolve_theme(s).audit_contrast().len() == 0
     }
 }
 
 test "playground navigates sections and updates theme, density, and accent" {
-    let s = blooding.playground.PlaygroundState {}
-    let w = ui.Scene.open<blooding.playground.PlaygroundMsg>(512, 1080.0, 720.0)
+    let s = blooding_playground.PlaygroundState {}
+    let w = ui.Scene.open<blooding_playground.PlaygroundMsg>(512, 1080.0, 720.0)
     let sh = ui.FakeShell {}
-    let _ = w.step_with(s, mut sh, ui.OutlineText {}, blooding.playground.draw_playground)
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, blooding_playground.draw_playground)
 
     let root = ui.key("root")
     let main = root.child("main")
     let bar = main.child("controls_bar")
 
-    w.input_with(mut s, .Activate { id: bar.child("row_presets").child("p_fdark") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: bar.child("row_presets").child("p_fdark") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.preset == .FluentDark
 
-    w.input_with(mut s, .Activate { id: bar.child("row_opts").child("density_seg").child("compact") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: bar.child("row_opts").child("density_seg").child("compact") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.density == .Compact
 
-    w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_tokens") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_tokens") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.section == .Tokens
 
-    w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_actions") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_actions") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.section == .Actions
 
-    w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_feedback") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: root.child("sidebar").child("nav_feedback") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.section == .Feedback
 }
 
 test "playground overview tabs switch segment index" {
-    let s = blooding.playground.PlaygroundState {}
-    let w = ui.Scene.open<blooding.playground.PlaygroundMsg>(512, 1080.0, 720.0)
+    let s = blooding_playground.PlaygroundState {}
+    let w = ui.Scene.open<blooding_playground.PlaygroundMsg>(512, 1080.0, 720.0)
     let sh = ui.FakeShell {}
-    let _ = w.step_with(s, mut sh, ui.OutlineText {}, blooding.playground.draw_playground)
+    let _ = w.step_with(s, mut sh, ui.OutlineText {}, blooding_playground.draw_playground)
 
     let tabs = ui.key("root").child("main").child("overview_tabs").child("strip")
-    w.input_with(mut s, .Activate { id: tabs.child("t1").child("btn") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: tabs.child("t1").child("btn") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.segment == 1
 
-    w.input_with(mut s, .Activate { id: tabs.child("t2").child("btn") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: tabs.child("t2").child("btn") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.segment == 2
 
-    w.input_with(mut s, .Activate { id: tabs.child("t0").child("btn") }, blooding.playground.draw_playground, blooding.playground.on_playground)
+    w.input_with(mut s, .Activate { id: tabs.child("t0").child("btn") }, blooding_playground.draw_playground, blooding_playground.on_playground)
     assert s.segment == 0
 }

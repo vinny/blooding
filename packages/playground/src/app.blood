@@ -1,4 +1,4 @@
-namespace blooding.playground
+namespace blooding_playground
 
 /// Sidebar sections inside the Blooding Playground.
 @derive(Copy, std.Eq, std.Hash, std.Show)
@@ -23,9 +23,9 @@ pub enum AccentChoice {
 @derive(Copy, std.Eq)
 pub enum PlaygroundMsg {
     SetSection { section: Section }
-    SetPreset { preset: blooding.core.ThemePreset }
+    SetPreset { preset: blooding_core.ThemePreset }
     SetAccent { accent: AccentChoice }
-    SetDensity { density: blooding.core.Density }
+    SetDensity { density: blooding_core.Density }
     SetSegment { index: u8 }
     ToggleReducedMotion
     ToggleCheck
@@ -39,9 +39,9 @@ pub enum PlaygroundMsg {
 @derive(Copy)
 pub struct PlaygroundState {
     section: Section = .Overview
-    preset: blooding.core.ThemePreset = .BloodingDark
+    preset: blooding_core.ThemePreset = .BloodingDark
     accent: AccentChoice = .Default
-    density: blooding.core.Density = .Standard
+    density: blooding_core.Density = .Standard
     segment: u8 = 0
     reduced_motion: bool = false
     agreed: bool = true
@@ -50,16 +50,16 @@ pub struct PlaygroundState {
     counter: u64 = 0
 }
 
-/// Resolves the active `blooding.core.Theme` from the current playground settings.
-pub fn resolve_theme(s: PlaygroundState) -> blooding.core.Theme {
-    let base = blooding.core.Theme.from_preset(s.preset)
+/// Resolves the active `blooding_core.Theme` from the current playground settings.
+pub fn resolve_theme(s: PlaygroundState) -> blooding_core.Theme {
+    let base = blooding_core.Theme.from_preset(s.preset)
         .with_density(s.density)
         .with_reduced_motion(s.reduced_motion)
     match s.accent {
         .Default => base
-        .Coral => base.with_accent(blooding.core.Rgb.from_hex(blooding.core.BRAND_CORAL))
-        .Iris => base.with_accent(blooding.core.Rgb.from_hex(blooding.core.IRIS))
-        .Mint => base.with_accent(blooding.core.Rgb.from_hex(blooding.core.MINT))
+        .Coral => base.with_accent(blooding_core.Rgb.from_hex(blooding_core.BRAND_CORAL))
+        .Iris => base.with_accent(blooding_core.Rgb.from_hex(blooding_core.IRIS))
+        .Mint => base.with_accent(blooding_core.Rgb.from_hex(blooding_core.MINT))
     }
 }
 
@@ -95,11 +95,11 @@ fn section_label(sec: Section) -> str {
     }
 }
 
-fn draw_sidebar(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
+fn draw_sidebar(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
     let side_st = v.style(
-        blooding.ui.s_border(
-            blooding.ui.s_pad(
-                blooding.ui.s_bg(ui.Style.plain(), theme.colors.surface),
+        blooding_ui.s_border(
+            blooding_ui.s_pad(
+                blooding_ui.s_bg(ui.Style.plain(), theme.colors.surface),
                 .S3,
                 theme.density,
             ),
@@ -108,56 +108,56 @@ fn draw_sidebar(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.V
         ),
     )
     v.col("sidebar", ui.Box { w: .Fixed { pt: 210.0 }, h: .Fill, gap: theme.space(.S2), style: side_st }) { mut v =>
-        blooding.ui.heading(mut v, "brand", theme, "blooding")
-        blooding.ui.caption(mut v, "tagline", theme, "Shape interfaces. Build natively.")
-        blooding.ui.divider(mut v, "div_top", theme)
+        blooding_ui.heading(mut v, "brand", theme, "blooding")
+        blooding_ui.caption(mut v, "tagline", theme, "Shape interfaces. Build natively.")
+        blooding_ui.divider(mut v, "div_top", theme)
 
-        blooding.ui.list_item(mut v, "nav_overview", "Overview", "Catalog snapshot", s.section == .Overview, theme, .SetSection { section: .Overview })
-        blooding.ui.list_item(mut v, "nav_tokens", "Tokens", "WCAG contrast audit", s.section == .Tokens, theme, .SetSection { section: .Tokens })
-        blooding.ui.list_item(mut v, "nav_actions", "Actions", "Button variant matrix", s.section == .Actions, theme, .SetSection { section: .Actions })
-        blooding.ui.list_item(mut v, "nav_inputs", "Inputs", "Forms & toggles", s.section == .Inputs, theme, .SetSection { section: .Inputs })
-        blooding.ui.list_item(mut v, "nav_feedback", "Feedback", "Toast, progress, dialog", s.section == .Feedback, theme, .SetSection { section: .Feedback })
+        blooding_ui.list_item(mut v, "nav_overview", "Overview", "Catalog snapshot", s.section == .Overview, theme, .SetSection { section: .Overview })
+        blooding_ui.list_item(mut v, "nav_tokens", "Tokens", "WCAG contrast audit", s.section == .Tokens, theme, .SetSection { section: .Tokens })
+        blooding_ui.list_item(mut v, "nav_actions", "Actions", "Button variant matrix", s.section == .Actions, theme, .SetSection { section: .Actions })
+        blooding_ui.list_item(mut v, "nav_inputs", "Inputs", "Forms & toggles", s.section == .Inputs, theme, .SetSection { section: .Inputs })
+        blooding_ui.list_item(mut v, "nav_feedback", "Feedback", "Toast, progress, dialog", s.section == .Feedback, theme, .SetSection { section: .Feedback })
 
         v.space()
-        blooding.ui.divider(mut v, "div_bot", theme)
-        blooding.ui.caption(mut v, "theme_name", theme, s.preset.label())
-        blooding.ui.badge(mut v, "ver", theme, .Brand, "Blood 0.0.28")
+        blooding_ui.divider(mut v, "div_bot", theme)
+        blooding_ui.caption(mut v, "theme_name", theme, s.preset.label())
+        blooding_ui.badge(mut v, "ver", theme, .Brand, "Blood 0.0.28")
     }
 }
 
-fn draw_topbar(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
-    blooding.ui.card(mut v, "controls_bar", theme, .Surface, "", "") { mut v =>
-        v.row("row_presets", blooding.ui.b_row(theme, .S1)) { mut v =>
-            blooding.ui.caption(mut v, "lbl_theme", theme, "Theme:")
-            blooding.ui.button(mut v, "p_dark", "Blooding Dark", theme, .Secondary, .Sm, false, .SetPreset { preset: .BloodingDark })
-            blooding.ui.button(mut v, "p_light", "Blooding Light", theme, .Secondary, .Sm, false, .SetPreset { preset: .BloodingLight })
-            blooding.ui.button(mut v, "p_fdark", "Fluent 2 Dark", theme, .Ghost, .Sm, false, .SetPreset { preset: .FluentDark })
-            blooding.ui.button(mut v, "p_flight", "Fluent 2 Light", theme, .Ghost, .Sm, false, .SetPreset { preset: .FluentLight })
-            blooding.ui.button(mut v, "p_mdark", "Minimal", theme, .Ghost, .Sm, false, .SetPreset { preset: .MinimalDark })
-            blooding.ui.button(mut v, "p_hc", "High Contrast", theme, .Ghost, .Sm, false, .SetPreset { preset: .HighContrast })
+fn draw_topbar(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
+    blooding_ui.card(mut v, "controls_bar", theme, .Surface, "", "") { mut v =>
+        v.row("row_presets", blooding_ui.b_row(theme, .S1)) { mut v =>
+            blooding_ui.caption(mut v, "lbl_theme", theme, "Theme:")
+            blooding_ui.button(mut v, "p_dark", "Blooding Dark", theme, .Secondary, .Sm, false, .SetPreset { preset: .BloodingDark })
+            blooding_ui.button(mut v, "p_light", "Blooding Light", theme, .Secondary, .Sm, false, .SetPreset { preset: .BloodingLight })
+            blooding_ui.button(mut v, "p_fdark", "Fluent 2 Dark", theme, .Ghost, .Sm, false, .SetPreset { preset: .FluentDark })
+            blooding_ui.button(mut v, "p_flight", "Fluent 2 Light", theme, .Ghost, .Sm, false, .SetPreset { preset: .FluentLight })
+            blooding_ui.button(mut v, "p_mdark", "Minimal", theme, .Ghost, .Sm, false, .SetPreset { preset: .MinimalDark })
+            blooding_ui.button(mut v, "p_hc", "High Contrast", theme, .Ghost, .Sm, false, .SetPreset { preset: .HighContrast })
         }
-        v.row("row_opts", blooding.ui.b_row(theme, .S2)) { mut v =>
-            blooding.ui.caption(mut v, "lbl_density", theme, "Density:")
-            blooding.ui.segmented_control(mut v, "density_seg", theme) { mut v =>
-                blooding.ui.segment_item(mut v, "compact", "Compact", s.density == .Compact, theme, .SetDensity { density: .Compact })
-                blooding.ui.segment_item(mut v, "standard", "Standard", s.density == .Standard, theme, .SetDensity { density: .Standard })
-                blooding.ui.segment_item(mut v, "comfortable", "Comfortable", s.density == .Comfortable, theme, .SetDensity { density: .Comfortable })
+        v.row("row_opts", blooding_ui.b_row(theme, .S2)) { mut v =>
+            blooding_ui.caption(mut v, "lbl_density", theme, "Density:")
+            blooding_ui.segmented_control(mut v, "density_seg", theme) { mut v =>
+                blooding_ui.segment_item(mut v, "compact", "Compact", s.density == .Compact, theme, .SetDensity { density: .Compact })
+                blooding_ui.segment_item(mut v, "standard", "Standard", s.density == .Standard, theme, .SetDensity { density: .Standard })
+                blooding_ui.segment_item(mut v, "comfortable", "Comfortable", s.density == .Comfortable, theme, .SetDensity { density: .Comfortable })
             }
-            blooding.ui.button_group(mut v, "accents", theme) { mut v =>
-                blooding.ui.button(mut v, "a_coral", "Coral", theme, .Ghost, .Sm, false, .SetAccent { accent: .Coral })
-                blooding.ui.button(mut v, "a_iris", "Iris", theme, .Ghost, .Sm, false, .SetAccent { accent: .Iris })
-                blooding.ui.button(mut v, "a_mint", "Mint", theme, .Ghost, .Sm, false, .SetAccent { accent: .Mint })
+            blooding_ui.button_group(mut v, "accents", theme) { mut v =>
+                blooding_ui.button(mut v, "a_coral", "Coral", theme, .Ghost, .Sm, false, .SetAccent { accent: .Coral })
+                blooding_ui.button(mut v, "a_iris", "Iris", theme, .Ghost, .Sm, false, .SetAccent { accent: .Iris })
+                blooding_ui.button(mut v, "a_mint", "Mint", theme, .Ghost, .Sm, false, .SetAccent { accent: .Mint })
             }
         }
     }
 }
 
-fn draw_overview(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
-    let check_state = if s.agreed { blooding.ui.CheckState.Checked } else { blooding.ui.CheckState.Unchecked }
-    blooding.ui.tabs(mut v, "overview_tabs", theme) { mut v =>
-        blooding.ui.tab_item(mut v, "t0", "Catalog", s.segment == 0, theme, .SetSegment { index: 0 })
-        blooding.ui.tab_item(mut v, "t1", "Variants", s.segment == 1, theme, .SetSegment { index: 1 })
-        blooding.ui.tab_item(mut v, "t2", "Accessibility", s.segment == 2, theme, .SetSegment { index: 2 })
+fn draw_overview(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
+    let check_state = if s.agreed { blooding_ui.CheckState.Checked } else { blooding_ui.CheckState.Unchecked }
+    blooding_ui.tabs(mut v, "overview_tabs", theme) { mut v =>
+        blooding_ui.tab_item(mut v, "t0", "Catalog", s.segment == 0, theme, .SetSegment { index: 0 })
+        blooding_ui.tab_item(mut v, "t1", "Variants", s.segment == 1, theme, .SetSegment { index: 1 })
+        blooding_ui.tab_item(mut v, "t2", "Accessibility", s.segment == 2, theme, .SetSegment { index: 2 })
     }
 
     if s.segment == 1 {
@@ -170,47 +170,47 @@ fn draw_overview(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.
     }
 
     v.row("grid_top", ui.Box { h: .Hug, gap: theme.space(.S3) }) { mut v =>
-        blooding.ui.card(mut v, "actions_card", theme, .Elevated, "Actions", "Variants inspired by Bootstrap") { mut v =>
-            v.row("btns", blooding.ui.b_row(theme, .S2)) { mut v =>
-                blooding.ui.button(mut v, "primary", "Clicked ${s.counter}", theme, .Primary, .Md, false, .IncrementCounter)
-                blooding.ui.button(mut v, "secondary", "Secondary", theme, .Secondary, .Md, false, .IncrementCounter)
-                blooding.ui.button(mut v, "ghost", "Ghost", theme, .Ghost, .Md, false, .IncrementCounter)
-                blooding.ui.button(mut v, "danger", "Danger", theme, .Danger, .Md, false, .IncrementCounter)
+        blooding_ui.card(mut v, "actions_card", theme, .Elevated, "Actions", "Variants inspired by Bootstrap") { mut v =>
+            v.row("btns", blooding_ui.b_row(theme, .S2)) { mut v =>
+                blooding_ui.button(mut v, "primary", "Clicked ${s.counter}", theme, .Primary, .Md, false, .IncrementCounter)
+                blooding_ui.button(mut v, "secondary", "Secondary", theme, .Secondary, .Md, false, .IncrementCounter)
+                blooding_ui.button(mut v, "ghost", "Ghost", theme, .Ghost, .Md, false, .IncrementCounter)
+                blooding_ui.button(mut v, "danger", "Danger", theme, .Danger, .Md, false, .IncrementCounter)
             }
-            v.row("badges", blooding.ui.b_row(theme, .S2)) { mut v =>
-                blooding.ui.badge(mut v, "b_brand", theme, .Brand, "Brand")
-                blooding.ui.badge(mut v, "b_accent", theme, .Accent, "Accent")
-                blooding.ui.badge(mut v, "b_ok", theme, .Success, "WCAG AA")
-                blooding.ui.badge(mut v, "b_warn", theme, .Warn, "Pre-alpha")
-                blooding.ui.badge(mut v, "b_danger", theme, .Danger, "Danger")
+            v.row("badges", blooding_ui.b_row(theme, .S2)) { mut v =>
+                blooding_ui.badge(mut v, "b_brand", theme, .Brand, "Brand")
+                blooding_ui.badge(mut v, "b_accent", theme, .Accent, "Accent")
+                blooding_ui.badge(mut v, "b_ok", theme, .Success, "WCAG AA")
+                blooding_ui.badge(mut v, "b_warn", theme, .Warn, "Pre-alpha")
+                blooding_ui.badge(mut v, "b_danger", theme, .Danger, "Danger")
             }
-            blooding.ui.divider(mut v, "div_a", theme)
-            v.row("profile", blooding.ui.b_row(theme, .S3)) { mut v =>
-                blooding.ui.avatar(mut v, "av", "BL", theme, .Md)
+            blooding_ui.divider(mut v, "div_a", theme)
+            v.row("profile", blooding_ui.b_row(theme, .S3)) { mut v =>
+                blooding_ui.avatar(mut v, "av", "BL", theme, .Md)
                 v.col("meta", ui.Box { h: .Hug, gap: 4.0 }) { mut v =>
-                    blooding.ui.caption(mut v, "prog_lbl", theme, "Design token coverage")
-                    blooding.ui.progress(mut v, "prog", 0.82, theme, .Brand)
+                    blooding_ui.caption(mut v, "prog_lbl", theme, "Design token coverage")
+                    blooding_ui.progress(mut v, "prog", 0.82, theme, .Brand)
                 }
             }
         }
 
-        blooding.ui.card(mut v, "inputs_card", theme, .Elevated, "Inputs & State", "Accessible native controls") { mut v =>
-            blooding.ui.checkbox(mut v, "agree", "Use semantic tokens only", check_state, theme, .ToggleCheck)
-            blooding.ui.switch(mut v, "notify", "Enable notifications", s.notifications, theme, .ToggleSwitch)
-            blooding.ui.switch(mut v, "motion", "Reduced motion", s.reduced_motion, theme, .ToggleReducedMotion)
-            blooding.ui.text_field(
+        blooding_ui.card(mut v, "inputs_card", theme, .Elevated, "Inputs & State", "Accessible native controls") { mut v =>
+            blooding_ui.checkbox(mut v, "agree", "Use semantic tokens only", check_state, theme, .ToggleCheck)
+            blooding_ui.switch(mut v, "notify", "Enable notifications", s.notifications, theme, .ToggleSwitch)
+            blooding_ui.switch(mut v, "motion", "Reduced motion", s.reduced_motion, theme, .ToggleReducedMotion)
+            blooding_ui.text_field(
                 mut v,
                 "project",
-                blooding.ui.TextFieldProps { label: "Package name", value: "blooding_ui", helper: "Single GUI dependency" },
+                blooding_ui.TextFieldProps { label: "Package name", value: "blooding_ui", helper: "Single GUI dependency" },
                 theme,
                 |move _txt| PlaygroundMsg.NameChanged,
             )
         }
     }
 
-    blooding.ui.accordion(mut v, "code_acc", "Snippet - Minimal Usage", s.accordion_open, theme, .ToggleAccordion) { mut v =>
-        let code_st = v.style(blooding.ui.text_style(theme, .Code, .Secondary))
-        v.text("code", "let theme = blooding.core.Theme.blooding_dark()\nblooding.ui.button(mut v, \"ok\", \"Save\", theme, .Primary, .Md, false, .Save)", code_st)
+    blooding_ui.accordion(mut v, "code_acc", "Snippet - Minimal Usage", s.accordion_open, theme, .ToggleAccordion) { mut v =>
+        let code_st = v.style(blooding_ui.text_style(theme, .Code, .Secondary))
+        v.text("code", "let theme = blooding_core.Theme.blooding_dark()\nblooding_ui.button(mut v, \"ok\", \"Save\", theme, .Primary, .Md, false, .Save)", code_st)
     }
 
     let report = theme.contrast_report()
@@ -221,102 +221,102 @@ fn draw_overview(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.
         }
     }
     let total = report.len()
-    let tone = if passed == total { blooding.ui.FeedbackTone.Success } else { blooding.ui.FeedbackTone.Warn }
-    blooding.ui.alert(mut v, "audit_banner", theme, tone, "Contrast Inspector", "${passed}/${total} semantic pairs pass WCAG AA in ${theme.name()}.")
+    let tone = if passed == total { blooding_ui.FeedbackTone.Success } else { blooding_ui.FeedbackTone.Warn }
+    blooding_ui.alert(mut v, "audit_banner", theme, tone, "Contrast Inspector", "${passed}/${total} semantic pairs pass WCAG AA in ${theme.name()}.")
 }
 
-fn draw_tokens(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
+fn draw_tokens(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
     let report = theme.contrast_report()
     let sub = s.preset.label()
-    let card_st = v.style(blooding.ui.surface_style(theme, .Elevated, .Lg, .S4))
+    let card_st = v.style(blooding_ui.surface_style(theme, .Elevated, .Lg, .S4))
     v.col("contrast_card", ui.Box { h: .Hug, gap: theme.space(.S3), style: card_st }) { mut v =>
-        blooding.ui.heading(mut v, "hdr", theme, "WCAG 2.1 Contrast Report")
-        blooding.ui.caption(mut v, "sub", theme, sub)
+        blooding_ui.heading(mut v, "hdr", theme, "WCAG 2.1 Contrast Report")
+        blooding_ui.caption(mut v, "sub", theme, sub)
         for i in 0..report.len() {
             let entry = report[i]
-            let badge_tone = if entry.passed { blooding.ui.FeedbackTone.Success } else { blooding.ui.FeedbackTone.Danger }
+            let badge_tone = if entry.passed { blooding_ui.FeedbackTone.Success } else { blooding_ui.FeedbackTone.Danger }
             let badge_txt = if entry.passed { "PASS" } else { "WARN" }
             let lbl = entry.label.clone()
-            v.row_ix(i, blooding.ui.b_row(theme, .S3)) { mut v =>
-                blooding.ui.badge(mut v, "status", theme, badge_tone, badge_txt)
-                blooding.ui.body_text(mut v, "lbl", theme, lbl)
-                blooding.ui.caption(mut v, "ratio", theme, "min ${entry.min_ratio}:1")
+            v.row_ix(i, blooding_ui.b_row(theme, .S3)) { mut v =>
+                blooding_ui.badge(mut v, "status", theme, badge_tone, badge_txt)
+                blooding_ui.body_text(mut v, "lbl", theme, lbl)
+                blooding_ui.caption(mut v, "ratio", theme, "min ${entry.min_ratio}:1")
             }
         }
     }
 }
 
-fn draw_actions(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
-    blooding.ui.card(mut v, "matrix", theme, .Elevated, "Button Variant Matrix", "All sizes and states") { mut v =>
-        v.row("sm", blooding.ui.b_row(theme, .S2)) { mut v =>
-            blooding.ui.caption(mut v, "lbl", theme, "Sm")
-            blooding.ui.button(mut v, "p", "Primary", theme, .Primary, .Sm, false, .IncrementCounter)
-            blooding.ui.button(mut v, "s", "Secondary", theme, .Secondary, .Sm, false, .IncrementCounter)
-            blooding.ui.button(mut v, "g", "Ghost", theme, .Ghost, .Sm, false, .IncrementCounter)
-            blooding.ui.button(mut v, "d", "Danger", theme, .Danger, .Sm, false, .IncrementCounter)
-            blooding.ui.button(mut v, "x", "Disabled", theme, .Primary, .Sm, true, .IncrementCounter)
+fn draw_actions(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
+    blooding_ui.card(mut v, "matrix", theme, .Elevated, "Button Variant Matrix", "All sizes and states") { mut v =>
+        v.row("sm", blooding_ui.b_row(theme, .S2)) { mut v =>
+            blooding_ui.caption(mut v, "lbl", theme, "Sm")
+            blooding_ui.button(mut v, "p", "Primary", theme, .Primary, .Sm, false, .IncrementCounter)
+            blooding_ui.button(mut v, "s", "Secondary", theme, .Secondary, .Sm, false, .IncrementCounter)
+            blooding_ui.button(mut v, "g", "Ghost", theme, .Ghost, .Sm, false, .IncrementCounter)
+            blooding_ui.button(mut v, "d", "Danger", theme, .Danger, .Sm, false, .IncrementCounter)
+            blooding_ui.button(mut v, "x", "Disabled", theme, .Primary, .Sm, true, .IncrementCounter)
         }
-        v.row("md", blooding.ui.b_row(theme, .S2)) { mut v =>
-            blooding.ui.caption(mut v, "lbl", theme, "Md")
-            blooding.ui.button(mut v, "p", "Primary (${s.counter})", theme, .Primary, .Md, false, .IncrementCounter)
-            blooding.ui.button(mut v, "s", "Secondary", theme, .Secondary, .Md, false, .IncrementCounter)
-            blooding.ui.button(mut v, "g", "Ghost", theme, .Ghost, .Md, false, .IncrementCounter)
-            blooding.ui.button(mut v, "d", "Danger", theme, .Danger, .Md, false, .IncrementCounter)
-            blooding.ui.button(mut v, "x", "Disabled", theme, .Secondary, .Md, true, .IncrementCounter)
+        v.row("md", blooding_ui.b_row(theme, .S2)) { mut v =>
+            blooding_ui.caption(mut v, "lbl", theme, "Md")
+            blooding_ui.button(mut v, "p", "Primary (${s.counter})", theme, .Primary, .Md, false, .IncrementCounter)
+            blooding_ui.button(mut v, "s", "Secondary", theme, .Secondary, .Md, false, .IncrementCounter)
+            blooding_ui.button(mut v, "g", "Ghost", theme, .Ghost, .Md, false, .IncrementCounter)
+            blooding_ui.button(mut v, "d", "Danger", theme, .Danger, .Md, false, .IncrementCounter)
+            blooding_ui.button(mut v, "x", "Disabled", theme, .Secondary, .Md, true, .IncrementCounter)
         }
-        v.row("lg", blooding.ui.b_row(theme, .S2)) { mut v =>
-            blooding.ui.caption(mut v, "lbl", theme, "Lg")
-            blooding.ui.button(mut v, "p", "Primary", theme, .Primary, .Lg, false, .IncrementCounter)
-            blooding.ui.button(mut v, "s", "Secondary", theme, .Secondary, .Lg, false, .IncrementCounter)
-            blooding.ui.button(mut v, "g", "Ghost", theme, .Ghost, .Lg, false, .IncrementCounter)
-            blooding.ui.button(mut v, "d", "Danger", theme, .Danger, .Lg, false, .IncrementCounter)
+        v.row("lg", blooding_ui.b_row(theme, .S2)) { mut v =>
+            blooding_ui.caption(mut v, "lbl", theme, "Lg")
+            blooding_ui.button(mut v, "p", "Primary", theme, .Primary, .Lg, false, .IncrementCounter)
+            blooding_ui.button(mut v, "s", "Secondary", theme, .Secondary, .Lg, false, .IncrementCounter)
+            blooding_ui.button(mut v, "g", "Ghost", theme, .Ghost, .Lg, false, .IncrementCounter)
+            blooding_ui.button(mut v, "d", "Danger", theme, .Danger, .Lg, false, .IncrementCounter)
         }
     }
 }
 
-fn draw_inputs(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
-    let check_state = if s.agreed { blooding.ui.CheckState.Checked } else { blooding.ui.CheckState.Unchecked }
-    blooding.ui.card(mut v, "inputs_full", theme, .Elevated, "Inputs & Validation", "Form controls over semantic tokens") { mut v =>
-        blooding.ui.checkbox(mut v, "c1", "Checked option", check_state, theme, .ToggleCheck)
-        blooding.ui.checkbox(mut v, "c2", "Indeterminate option", .Indeterminate, theme, .ToggleCheck)
-        blooding.ui.switch(mut v, "sw1", "Notifications enabled", s.notifications, theme, .ToggleSwitch)
-        blooding.ui.text_field(
+fn draw_inputs(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
+    let check_state = if s.agreed { blooding_ui.CheckState.Checked } else { blooding_ui.CheckState.Unchecked }
+    blooding_ui.card(mut v, "inputs_full", theme, .Elevated, "Inputs & Validation", "Form controls over semantic tokens") { mut v =>
+        blooding_ui.checkbox(mut v, "c1", "Checked option", check_state, theme, .ToggleCheck)
+        blooding_ui.checkbox(mut v, "c2", "Indeterminate option", .Indeterminate, theme, .ToggleCheck)
+        blooding_ui.switch(mut v, "sw1", "Notifications enabled", s.notifications, theme, .ToggleSwitch)
+        blooding_ui.text_field(
             mut v,
             "f_ok",
-            blooding.ui.TextFieldProps { label: "Theme name", value: s.preset.label(), helper: "Active preset" },
+            blooding_ui.TextFieldProps { label: "Theme name", value: s.preset.label(), helper: "Active preset" },
             theme,
             |move _t| PlaygroundMsg.NameChanged,
         )
-        blooding.ui.text_field(
+        blooding_ui.text_field(
             mut v,
             "f_err",
-            blooding.ui.TextFieldProps { label: "Accent hex", value: "invalid", helper: "Expected #RRGGBB format", is_error: true },
+            blooding_ui.TextFieldProps { label: "Accent hex", value: "invalid", helper: "Expected #RRGGBB format", is_error: true },
             theme,
             |move _t| PlaygroundMsg.NameChanged,
         )
     }
 }
 
-fn draw_feedback(move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
-    blooding.ui.toast(mut v, "toast_ok", theme, .Success, "Preset applied to playground.")
-    blooding.ui.alert(mut v, "alert_warn", theme, .Warn, "Pre-alpha runtime", "Blooding targets Blood 0.0.28.")
-    blooding.ui.card(mut v, "loading_card", theme, .Subtle, "Loading & Progress", "Skeleton and progress bars") { mut v =>
-        blooding.ui.skeleton(mut v, "sk1", 220.0, 14.0, theme)
-        blooding.ui.skeleton(mut v, "sk2", 160.0, 12.0, theme)
-        blooding.ui.progress(mut v, "pr1", 0.72, theme, .Accent)
+fn draw_feedback(move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
+    blooding_ui.toast(mut v, "toast_ok", theme, .Success, "Preset applied to playground.")
+    blooding_ui.alert(mut v, "alert_warn", theme, .Warn, "Pre-alpha runtime", "Blooding targets Blood 0.0.28.")
+    blooding_ui.card(mut v, "loading_card", theme, .Subtle, "Loading & Progress", "Skeleton and progress bars") { mut v =>
+        blooding_ui.skeleton(mut v, "sk1", 220.0, 14.0, theme)
+        blooding_ui.skeleton(mut v, "sk2", 160.0, 12.0, theme)
+        blooding_ui.progress(mut v, "pr1", 0.72, theme, .Accent)
     }
-    blooding.ui.dialog(mut v, "dlg_demo", "Switch theme preset?", "All components update immediately from semantic tokens.", theme) { mut v =>
-        blooding.ui.button(mut v, "cancel", "Cancel", theme, .Ghost, .Sm, false, .SetSection { section: .Overview })
-        blooding.ui.button(mut v, "confirm", "Apply", theme, .Primary, .Sm, false, .SetPreset { preset: .FluentDark })
+    blooding_ui.dialog(mut v, "dlg_demo", "Switch theme preset?", "All components update immediately from semantic tokens.", theme) { mut v =>
+        blooding_ui.button(mut v, "cancel", "Cancel", theme, .Ghost, .Sm, false, .SetSection { section: .Overview })
+        blooding_ui.button(mut v, "confirm", "Apply", theme, .Primary, .Sm, false, .SetPreset { preset: .FluentDark })
     }
 }
 
-fn draw_playground_inner(s: PlaygroundState, move theme: blooding.core.Theme, mut v: ui.View<PlaygroundMsg>) {
-    let root_st = v.style(blooding.ui.s_bg(ui.Style.plain(), theme.colors.background))
+fn draw_playground_inner(s: PlaygroundState, move theme: blooding_core.Theme, mut v: ui.View<PlaygroundMsg>) {
+    let root_st = v.style(blooding_ui.s_bg(ui.Style.plain(), theme.colors.background))
     v.row("root", ui.Box { w: .Fill, h: .Fill, gap: 0.0, style: root_st }) { mut v =>
         draw_sidebar(s, move theme, mut v)
         v.col("main", ui.Box { w: .Fill, h: .Fill, gap: theme.space(.S3), pad: ui.Insets.all(theme.space(.S4)) }) { mut v =>
-            blooding.ui.breadcrumbs(mut v, "crumbs", theme, ["blooding", "playground", section_label(s.section)])
+            blooding_ui.breadcrumbs(mut v, "crumbs", theme, ["blooding", "playground", section_label(s.section)])
             draw_topbar(s, move theme, mut v)
             match s.section {
                 .Overview => draw_overview(s, move theme, mut v)

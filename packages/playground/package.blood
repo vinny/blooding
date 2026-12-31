@@ -2,8 +2,8 @@
 /// switching, reduced-motion toggle, and contrast audit inspector.
 Package {
     name: "blooding_playground"
-    version: "0.1.2"
-    entry: "blooding.playground.main"
+    version: "0.2.0"
+    entry: "blooding_playground.main"
     caps: []
     deps: [
         Dep {
