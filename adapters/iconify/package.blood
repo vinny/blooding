@@ -2,7 +2,7 @@
 /// for `blood-iconify` (`blood_iconify` / `blood_iconify_ui`), without duplicating parsing or caching.
 Package {
     name: "blooding_iconify"
-    version: "0.2.0"
+    version: "0.2.1"
     caps: []
     deps: [
         Dep {
