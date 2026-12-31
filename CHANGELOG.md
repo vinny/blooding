@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-30
+
+### Changed (Breaking)
+- Renamed package namespaces to match their exact `package.blood` names so Blood `0.0.28` accepts them as external dependencies:
+  - `blooding.core` -> `blooding_core`
+  - `blooding.ui` -> `blooding_ui`
+  - `blooding.playground` -> `blooding_playground`
+  - `blooding.iconify` -> `blooding_iconify`
+- Updated `README.md`, `adapters/iconify/README.md`, and `site/index.html` examples accordingly.
+
 ## [0.1.2] - 2026-12-30
 
 ### Changed
